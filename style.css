@@ -488,6 +488,63 @@ body[data-theme="warm"] .theme-settings-button {
     .theme-control.floating-settings { right: 8px; bottom: 8px; }
 }
 
+/* Общие правила для страниц на узких экранах */
+@media (max-width: 700px) {
+    body {
+        padding: 68px 10px 18px !important;
+    }
+
+    .left-menu {
+        position: fixed;
+        inset: 0 0 auto 0;
+        width: 100%;
+        height: auto;
+        min-height: 54px;
+        padding: 6px 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        overflow: visible;
+    }
+
+    .left-menu-logo {
+        padding: 0 4px;
+        border: 0;
+        margin: 0;
+    }
+
+    .logo-mark { width: 32px; height: 32px; }
+    .logo-text { display: inline; font-size: .95em; }
+
+    .left-menu-nav {
+        flex-direction: row;
+        gap: 4px;
+    }
+
+    .left-menu-item {
+        gap: 5px;
+        padding: 8px 9px;
+        font-size: .78em;
+        white-space: nowrap;
+    }
+
+    .left-menu-icon { width: auto; }
+    .left-menu-label { display: inline; }
+    .left-holidays, .left-menu-footer { display: none; }
+    .container { min-width: 0; }
+}
+
+@media (max-width: 420px) {
+    body { padding: 62px 6px 12px !important; }
+    .left-menu { min-height: 50px; padding: 5px 6px; gap: 4px; }
+    .logo-text { display: none; }
+    .left-menu-item { padding: 8px 7px; font-size: .72em; }
+    .left-menu-icon { font-size: 1em; }
+}
+
 .left-menu {
     position: fixed;
     top: 0;
