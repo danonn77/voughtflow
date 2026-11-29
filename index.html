@@ -785,6 +785,27 @@
             flex-wrap: wrap;
         }
 
+        .task-repeat-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text-dim);
+            font-size: 0.76em;
+        }
+
+        .task-repeat-select {
+            max-width: 170px;
+            padding: 5px 7px;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .task-repeat-select:disabled { opacity: 0.8; }
+        .task-repeat-hint { color: var(--text-faint); font-size: 0.68em; }
+
         .task-time-label {
             font-size: 0.78em;
             color: var(--text-dim);
@@ -1814,24 +1835,6 @@
         });
         renderGoals();
 
-        function getTasks(year, month, day) {
-            const raw = localStorage.getItem(getStorageKey(year, month, day));
-            if (!raw) return [];
-            try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) {
-                    return parsed.map(t => ({
-                        text: String(t.text || ''),
-                        minutes: Number(t.minutes) || 0,
-                        priority: Boolean(t.priority)
-                    }));
-                }
-                return [];
-            } catch (e) {
-                return [{ text: raw, minutes: 0 }];
-            }
-        }
-
         function saveTasks(year, month, day, tasks) {
             const key = getStorageKey(year, month, day);
             const filtered = tasks.filter(t => t.text.trim() || t.minutes > 0);
@@ -1840,6 +1843,142 @@
             } else {
                 localStorage.setItem(key, JSON.stringify(filtered));
             }
+        }
+
+        const REPEAT_SKIPS_KEY = 'voughtflow-repeat-skips';
+
+        function getRepeatSkips() {
+            try {
+                const skips = JSON.parse(localStorage.getItem(REPEAT_SKIPS_KEY) || '{}');
+                return skips && typeof skips === 'object' && !Array.isArray(skips) ? skips : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function storeRepeatSkip(repeatId, dateKey) {
+            const skips = getRepeatSkips();
+            const dates = Array.isArray(skips[repeatId]) ? skips[repeatId] : [];
+            if (!dates.includes(dateKey)) dates.push(dateKey);
+            skips[repeatId] = dates;
+            localStorage.setItem(REPEAT_SKIPS_KEY, JSON.stringify(skips));
+        }
+
+        function removeRepeatSkips(repeatId) {
+            const skips = getRepeatSkips();
+            delete skips[repeatId];
+            localStorage.setItem(REPEAT_SKIPS_KEY, JSON.stringify(skips));
+        }
+
+        function parseDateKey(key) {
+            const match = key.match(/^tasks-(\d{4})-(\d{2})-(\d{2})$/);
+            if (!match) return null;
+            return { year: Number(match[1]), month: Number(match[2]) - 1, day: Number(match[3]) };
+        }
+
+        function getTasks(year, month, day) {
+            const targetKey = getStorageKey(year, month, day);
+            const targetDate = new Date(year, month, day);
+            targetDate.setHours(0, 0, 0, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const targetTasks = parseStoredTasks(localStorage.getItem(targetKey));
+            if (targetDate < today) return targetTasks;
+
+            const existingOccurrences = new Set(targetTasks.map(task => task.repeatOccurrenceId).filter(Boolean));
+            const skips = getRepeatSkips();
+            const targetDateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+            for (let index = 0; index < localStorage.length; index++) {
+                const sourceKey = localStorage.key(index);
+                if (!sourceKey || sourceKey === targetKey) continue;
+                const sourceDateParts = parseDateKey(sourceKey);
+                if (!sourceDateParts) continue;
+                const sourceDate = new Date(sourceDateParts.year, sourceDateParts.month, sourceDateParts.day);
+                sourceDate.setHours(0, 0, 0, 0);
+                if (sourceDate >= targetDate || sourceDate.getDay() !== targetDate.getDay()) continue;
+
+                parseStoredTasks(localStorage.getItem(sourceKey)).forEach(sourceTask => {
+                    const repeatId = sourceTask.repeatId;
+                    if (!sourceTask.repeatWeekly || !repeatId || existingOccurrences.has(repeatId)) return;
+                    if ((Array.isArray(skips[repeatId]) && skips[repeatId].includes(targetDateKey))) return;
+                    targetTasks.push({
+                        text: sourceTask.text,
+                        minutes: sourceTask.minutes,
+                        priority: sourceTask.priority,
+                        repeatWeekly: false,
+                        repeatId: '',
+                        repeatOccurrenceId: repeatId,
+                        repeatOccurrence: true
+                    });
+                    existingOccurrences.add(repeatId);
+                });
+            }
+
+            return targetTasks;
+        }
+
+        function parseStoredTasks(raw) {
+            if (!raw) return [];
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(task => ({
+                    text: String(task.text || ''),
+                    minutes: Number(task.minutes) || 0,
+                    priority: Boolean(task.priority),
+                    repeatWeekly: Boolean(task.repeatWeekly),
+                    repeatId: task.repeatId ? String(task.repeatId) : '',
+                    repeatOccurrenceId: task.repeatOccurrenceId ? String(task.repeatOccurrenceId) : '',
+                    repeatOccurrence: Boolean(task.repeatOccurrence)
+                }));
+            } catch {
+                return [{ text: String(raw), minutes: 0, priority: false, repeatWeekly: false, repeatId: '', repeatOccurrenceId: '', repeatOccurrence: false }];
+            }
+        }
+
+        function removeFutureOccurrences(repeatId, sourceDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+            keys.forEach(key => {
+                const parts = key && parseDateKey(key);
+                if (!parts) return;
+                const occurrenceDate = new Date(parts.year, parts.month, parts.day);
+                occurrenceDate.setHours(0, 0, 0, 0);
+                if (occurrenceDate < today || occurrenceDate <= sourceDate) return;
+                const previous = parseStoredTasks(localStorage.getItem(key));
+                const kept = previous.filter(task => !(task.repeatOccurrenceId === repeatId));
+                if (kept.length === previous.length) return;
+
+                const done = new Set(getDoneIndexes(parts.year, parts.month, parts.day));
+                const nextDone = [];
+                let nextIndex = 0;
+                previous.forEach((task, oldIndex) => {
+                    if (task.repeatOccurrenceId === repeatId) return;
+                    if (done.has(oldIndex)) nextDone.push(nextIndex);
+                    nextIndex++;
+                });
+                localStorage.setItem(getDoneStorageKey(parts.year, parts.month, parts.day), JSON.stringify(nextDone));
+                if (kept.length) localStorage.setItem(key, JSON.stringify(kept));
+                else localStorage.removeItem(key);
+            });
+            removeRepeatSkips(repeatId);
+        }
+
+        function syncRepeatChanges(previousTasks, nextTasks, year, month, day) {
+            const activeRepeatIds = new Set(nextTasks
+                .filter(task => (task.text.trim() || task.minutes > 0) && task.repeatWeekly && task.repeatId)
+                .map(task => task.repeatId));
+            previousTasks.filter(task => task.repeatWeekly && task.repeatId && !activeRepeatIds.has(task.repeatId)).forEach(task => {
+                removeFutureOccurrences(task.repeatId, new Date(year, month, day));
+            });
+
+            const nextOccurrenceIds = new Set(nextTasks.map(task => task.repeatOccurrenceId).filter(Boolean));
+            previousTasks.filter(task => task.repeatOccurrenceId && !nextOccurrenceIds.has(task.repeatOccurrenceId)).forEach(task => {
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                storeRepeatSkip(task.repeatOccurrenceId, dateKey);
+            });
         }
 
         function saveDoneIndexesForOrder(previousTasks, nextTasks) {
@@ -2114,6 +2253,35 @@
                 minutesInput.addEventListener('input', updateMinutes);
 
                 fields.appendChild(timeRow);
+
+                const repeatRow = document.createElement('label');
+                repeatRow.className = 'task-repeat-row';
+                const repeatLabel = document.createElement('span');
+                repeatLabel.textContent = 'Повторение:';
+                const repeatSelect = document.createElement('select');
+                repeatSelect.className = 'task-repeat-select';
+                repeatSelect.setAttribute('aria-label', 'Повторение дела');
+                repeatSelect.innerHTML = '<option value="none">Не повторять</option><option value="weekly">Каждую неделю, в этот день</option>';
+                repeatSelect.value = task.repeatWeekly || task.repeatOccurrenceId ? 'weekly' : 'none';
+                if (task.repeatOccurrenceId) repeatSelect.disabled = true;
+                repeatSelect.addEventListener('change', () => {
+                    const editedTask = currentTasks[index];
+                    if (repeatSelect.value === 'weekly') {
+                        if (!editedTask.repeatWeekly) {
+                            editedTask.repeatId = `repeat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+                        }
+                        editedTask.repeatWeekly = true;
+                    } else {
+                        editedTask.repeatWeekly = false;
+                    }
+                    saveAndRefresh();
+                });
+                repeatRow.append(repeatLabel, repeatSelect);
+                fields.appendChild(repeatRow);
+                const repeatHint = document.createElement('span');
+                repeatHint.className = 'task-repeat-hint';
+                repeatHint.textContent = 'Создаст повторы только на будущие даты.';
+                fields.appendChild(repeatHint);
                 item.appendChild(fields);
 
                 const priorityBtn = document.createElement('button');
@@ -2193,6 +2361,8 @@
 
         function saveAndRefresh() {
             if (openDay.year === null) return;
+            const previousTasks = getTasks(openDay.year, openDay.month, openDay.day);
+            syncRepeatChanges(previousTasks, currentTasks, openDay.year, openDay.month, openDay.day);
             saveTasks(openDay.year, openDay.month, openDay.day, currentTasks);
             refreshDay(openDay.dayEl, openDay.weekRow, openDay.weekDays,
                        openDay.year, openDay.month, openDay.day);
@@ -2245,6 +2415,7 @@
             dayModal.classList.remove('active');
             openDay = { year: null, month: null, day: null, dayEl: null, weekRow: null, weekDays: null };
             currentTasks = [];
+            renderCalendar();
         }
 
         function renderCalendar() {
