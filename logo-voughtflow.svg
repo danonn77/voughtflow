@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 68" role="img" aria-label="VoughtFlow">
+  <defs>
+    <linearGradient id="voughtflow" x1="0" y1="68" x2="100" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c72f68"/>
+      <stop offset="1" stop-color="#71369c"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#voughtflow)" d="M0 9.5h18.4L37.5 43.6 57 22.7h29.2L78.5 35.4H61.1L41 68H32L0 9.5Z"/>
+  <path fill="url(#voughtflow)" d="M51.5 0H100L91.4 13H61L36.9 54.2l-5.4-9.8L51.5 0Z"/>
+  <path fill="url(#voughtflow)" d="M57 22.7h29.2l-7.7 12.7H49.5L57 22.7Z"/>
+</svg>

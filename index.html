@@ -300,9 +300,9 @@
         }
 
         .load-bar {
-            background: #fce8f0;
-            border: 1.5px solid #e8d0d9;
-            border-radius: 16px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
             padding: 8px 6px;
             display: flex;
             flex-direction: column;
@@ -674,8 +674,10 @@
             border: 1.5px solid var(--border);
             border-radius: 14px;
             padding: 10px;
-            transition: all 0.25s ease;
-            animation: taskAppear 0.3s ease;
+            transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.25, 1),
+                        box-shadow 0.22s ease, border-color 0.22s ease,
+                        background-color 0.22s ease, opacity 0.22s ease;
+            will-change: transform;
         }
 
         @keyframes taskAppear {
@@ -687,6 +689,50 @@
             border-color: var(--accent);
             background: var(--pink-soft);
         }
+
+        .task-item.is-dragging {
+            opacity: 0.72;
+            transform: scale(0.985);
+            box-shadow: 0 12px 26px rgba(45, 27, 61, 0.18);
+        }
+
+        .task-item.is-drop-target {
+            transform: scale(1.015);
+            box-shadow: 0 8px 20px rgba(184, 58, 107, 0.14);
+        }
+
+        .task-drag-handle {
+            align-self: center;
+            flex-shrink: 0;
+            color: var(--text-faint);
+            cursor: grab;
+            user-select: none;
+            font-size: 1.25em;
+            line-height: 1;
+        }
+
+        .task-drag-handle:active { cursor: grabbing; }
+
+        .task-priority {
+            align-self: center;
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text-faint);
+            background: #fff;
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .task-priority.is-active {
+            color: #a86c0a;
+            background: #fff4d6;
+            border-color: #e7bd62;
+        }
+
+        .task-item.is-priority { border-color: #e7bd62; }
 
         .task-number {
             flex-shrink: 0;
@@ -1099,8 +1145,8 @@
 <body>
     <aside class="left-menu">
     <div class="left-menu-logo">
-        <span class="logo-mark">К</span>
-        <span class="logo-text">Grindtrack</span>
+        <img class="logo-mark" src="logo-voughtflow.svg" alt="Логотип VoughtFlow">
+        <span class="logo-text">VoughtFlow</span>
     </div>
 
     <nav class="left-menu-nav">
@@ -1122,6 +1168,17 @@
             <h2 class="left-holidays-title" id="leftHolidaysTitle">Ближайшие праздники</h2>
             <div class="left-holidays-list" id="leftHolidaysList" aria-live="polite"></div>
         </section>
+
+        <details class="right-goals">
+            <summary>Мои цели</summary>
+            <form class="right-goals-form" id="goalForm">
+                <input id="goalText" type="text" maxlength="140" placeholder="Например, сдать ЕГЭ на 70 баллов" aria-label="Текст цели" required>
+                <label class="goal-deadline-label" for="goalDeadline">Срок (необязательно)</label>
+                <input id="goalDeadline" type="date" aria-label="Срок достижения цели, необязательно">
+                <button type="submit">Добавить цель</button>
+            </form>
+            <div class="right-goals-list" id="goalsList" aria-live="polite"></div>
+        </details>
 
         <div class="left-menu-date" id="menuDate">—</div>
     </div>
@@ -1158,9 +1215,40 @@
         </div>
     </div>
 
+    <section class="right-search" aria-label="Поиск дел">
+        <label class="right-search-label" for="taskSearchInput">Найти дело</label>
+        <input id="taskSearchInput" class="right-search-input" type="search" placeholder="Например, уроки" autocomplete="off">
+        <div id="taskSearchResults" class="right-search-results" aria-live="polite"></div>
+    </section>
+
+    <details class="right-notes">
+        <summary>Учебные заметки</summary>
+        <form class="right-notes-form" id="studyNoteForm">
+            <input id="studyNoteText" type="text" maxlength="160" placeholder="Напоминание или заметка" aria-label="Текст заметки" required>
+            <input id="studyNoteUrl" type="url" placeholder="Ссылка на лекцию (необязательно)" aria-label="Ссылка на лекцию, необязательно">
+            <button type="submit">Добавить</button>
+        </form>
+        <div class="right-notes-list" id="studyNotesList" aria-live="polite"></div>
+    </details>
+
     <div class="right-menu-tasks" id="rightTasksList">
         <div class="right-empty">Пока нет дел на сегодня</div>
     </div>
+
+    <section class="quote-card" aria-label="Цитата дня">
+        <div class="quote-card-label">Мысль для вдохновения</div>
+        <blockquote class="quote-text" id="quoteText" aria-live="polite"></blockquote>
+        <div class="quote-card-footer">
+            <div>
+                <div class="quote-author" id="quoteAuthor"></div>
+                <a class="quote-source" id="quoteSource" target="_blank" rel="noopener noreferrer">Источник</a>
+            </div>
+            <div class="quote-controls">
+                <button type="button" id="quotePrev" aria-label="Предыдущая цитата">‹</button>
+                <button type="button" id="quoteNext" aria-label="Следующая цитата">›</button>
+            </div>
+        </div>
+    </section>
 </aside>
 
     <div class="container">
@@ -1282,10 +1370,19 @@
         const rightLoadPercent = document.getElementById('rightLoadPercent');
         const rightLoadFill = document.getElementById('rightLoadFill');
         const rightTasksList = document.getElementById('rightTasksList');
+        const taskSearchInput = document.getElementById('taskSearchInput');
+        const taskSearchResults = document.getElementById('taskSearchResults');
         const leftHolidaysList = document.getElementById('leftHolidaysList');
 
         let openDay = { year: null, month: null, day: null, dayEl: null, weekRow: null, weekDays: null };
         let currentTasks = [];
+        const taskAnimationIds = new WeakMap();
+        let nextTaskAnimationId = 1;
+
+        function getTaskAnimationId(task) {
+            if (!taskAnimationIds.has(task)) taskAnimationIds.set(task, String(nextTaskAnimationId++));
+            return taskAnimationIds.get(task);
+        }
 
         function getStorageKey(year, month, day) {
             const m = String(month + 1).padStart(2, '0');
@@ -1373,6 +1470,83 @@
             });
         }
 
+        function searchSavedTasks(query) {
+            const normalizedQuery = query.trim().toLocaleLowerCase('ru');
+            taskSearchResults.replaceChildren();
+            if (!normalizedQuery) return;
+
+            const matches = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const match = key && key.match(/^tasks-(\d{4})-(\d{2})-(\d{2})$/);
+                if (!match) continue;
+
+                const [, yearText, monthText, dayText] = match;
+                const year = Number(yearText);
+                const month = Number(monthText) - 1;
+                const day = Number(dayText);
+                getTasks(year, month, day).forEach((task, index) => {
+                    if ((task.text || '').toLocaleLowerCase('ru').includes(normalizedQuery)) {
+                        const date = new Date(year, month, day);
+                        matches.push({ year, month, day, date, task, index,
+                            done: getDoneIndexes(year, month, day).includes(index) });
+                    }
+                });
+            }
+
+            matches.sort((a, b) => a.date - b.date);
+            if (matches.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'right-search-empty';
+                empty.textContent = 'Ничего не найдено';
+                taskSearchResults.appendChild(empty);
+                return;
+            }
+
+            matches.slice(0, 30).forEach(result => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'right-search-result';
+                const dateText = new Intl.DateTimeFormat('ru-RU', {
+                    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+                }).format(result.date);
+                const title = document.createElement('span');
+                title.className = 'right-search-result-title';
+                title.textContent = result.task.text || 'Без названия';
+                const details = document.createElement('span');
+                details.className = 'right-search-result-details';
+                const time = result.task.minutes > 0 ? ` · ${formatTime(result.task.minutes)}` : '';
+                details.textContent = `${dateText}${time} · ${result.done ? 'Выполнено' : 'Не выполнено'}`;
+                button.append(title, details);
+                button.addEventListener('click', () => {
+                    currentDate = new Date(result.year, result.month, 1);
+                    renderCalendar();
+                    const dayCell = [...calendarWeeksEl.querySelectorAll('.day')].find(cell =>
+                        cell.querySelector('.day-number span')?.textContent === String(result.day) &&
+                        cell.classList.contains('day')
+                    );
+                    const weekRow = dayCell?.closest('.week-row');
+                    if (dayCell && weekRow) {
+                        const days = [...weekRow.children].slice(0, 7).map(cell => {
+                            const number = cell.querySelector('.day-number span');
+                            return number ? Number(number.textContent) : null;
+                        });
+                        openDayModal(result.year, result.month, result.day, dayCell, weekRow, days);
+                    }
+                });
+                taskSearchResults.appendChild(button);
+            });
+
+            if (matches.length > 30) {
+                const more = document.createElement('div');
+                more.className = 'right-search-empty';
+                more.textContent = `Показаны первые 30 из ${matches.length}`;
+                taskSearchResults.appendChild(more);
+            }
+        }
+
+        taskSearchInput.addEventListener('input', () => searchSavedTasks(taskSearchInput.value));
+
         function renderUpcomingHolidays() {
             const holidays = [
                 { month: 0, day: 1, name: 'Новый год' },
@@ -1411,6 +1585,235 @@
             }
         }
 
+        const studyNoteForm = document.getElementById('studyNoteForm');
+        const studyNoteText = document.getElementById('studyNoteText');
+        const studyNoteUrl = document.getElementById('studyNoteUrl');
+        const studyNotesList = document.getElementById('studyNotesList');
+        const STUDY_NOTES_KEY = 'voughtflow-study-notes';
+
+        function getStudyNotes() {
+            try {
+                const notes = JSON.parse(localStorage.getItem(STUDY_NOTES_KEY) || '[]');
+                return Array.isArray(notes) ? notes : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderStudyNotes() {
+            const notes = getStudyNotes();
+            studyNotesList.replaceChildren();
+            if (notes.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'right-notes-empty';
+                empty.textContent = 'Пока заметок нет';
+                studyNotesList.appendChild(empty);
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                const item = document.createElement('div');
+                item.className = 'right-note';
+                const content = document.createElement('div');
+                content.className = 'right-note-content';
+                const text = document.createElement('div');
+                text.textContent = note.text;
+                content.appendChild(text);
+                let safeUrl = '';
+                try {
+                    const parsedUrl = new URL(note.url);
+                    if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') safeUrl = parsedUrl.href;
+                } catch { /* A note can be plain text without a link. */ }
+                if (safeUrl) {
+                    const link = document.createElement('a');
+                    link.href = safeUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Открыть ссылку ↗';
+                    content.appendChild(link);
+                }
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'right-note-delete';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Удалить заметку');
+                remove.addEventListener('click', () => {
+                    const updated = getStudyNotes();
+                    updated.splice(index, 1);
+                    localStorage.setItem(STUDY_NOTES_KEY, JSON.stringify(updated));
+                    renderStudyNotes();
+                });
+                item.append(content, remove);
+                studyNotesList.appendChild(item);
+            });
+        }
+
+        studyNoteForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const text = studyNoteText.value.trim();
+            const url = studyNoteUrl.value.trim();
+            if (!text) return;
+            const notes = getStudyNotes();
+            notes.unshift({ text, url });
+            localStorage.setItem(STUDY_NOTES_KEY, JSON.stringify(notes));
+            studyNoteForm.reset();
+            renderStudyNotes();
+        });
+
+        const quotes = [
+            {
+                text: 'Твоё время ограничено, не трать его, живя чужой жизнью.',
+                author: 'Стив Джобс',
+                source: 'https://news.stanford.edu/stories/2005/06/youve-got-find-love-jobs-says'
+            },
+            {
+                text: 'Один ребёнок, один учитель, одна книга и одна ручка могут изменить мир.',
+                author: 'Малала Юсуфзай',
+                source: 'https://www.un.org/en/observances/human-rights-day/past-observance-2019'
+            },
+            {
+                text: 'Вчера — история, завтра — загадка, а сегодня — подарок. Поэтому оно и называется настоящим.',
+                author: 'Мастер Угвей · «Кунг-фу Панда»',
+                source: 'https://clip.cafe/kung-fu-panda-2008/maybe-i-should-just-quit-go-back-making-noodles/'
+            },
+            {
+                text: 'Просто продолжай плыть!',
+                author: 'Дори · «В поисках Немо»',
+                source: 'https://news.disney.com/a-finding-nemo-quote-for-every-occasion'
+            },
+            {
+                text: 'Надеть маску может каждый.',
+                author: 'Майлз Моралес · «Человек-паук: Через вселенные»',
+                source: 'https://www.youtube.com/watch?v=7a-jevT7pDY'
+            },
+            {
+                text: 'Помни, кто ты.',
+                author: 'Муфаса · «Король Лев»',
+                source: 'https://news.disney.com/the-most-important-quotes-from-the-lion-king-according-to-you'
+            },
+            {
+                text: 'Дело не в том, насколько сильно ты бьёшь, а в том, как держишь удар и продолжаешь идти вперёд.',
+                author: 'Рокки Бальбоа · «Рокки Бальбоа»',
+                source: 'https://www.youtube.com/watch?v=vyYDz_A6HO8'
+            },
+            {
+                text: 'Я могу делать это весь день.',
+                author: 'Стив Роджерс · «Мстители: Финал»',
+                source: 'https://www.youtube.com/watch?v=sfsMq3DWZHg'
+            },
+            {
+                text: 'Чего бы это ни стоило.',
+                author: 'Мстители · «Мстители: Финал»',
+                source: 'https://www.youtube.com/watch?v=TcMBFSGVi1c'
+            }
+        ];
+        const quoteText = document.getElementById('quoteText');
+        const quoteAuthor = document.getElementById('quoteAuthor');
+        const quoteSource = document.getElementById('quoteSource');
+        let quoteIndex = 0;
+
+        function showQuote(index) {
+            quoteIndex = (index + quotes.length) % quotes.length;
+            const quote = quotes[quoteIndex];
+            const card = document.querySelector('.quote-card');
+            card.classList.add('is-changing');
+            window.setTimeout(() => {
+                quoteText.textContent = `«${quote.text}»`;
+                quoteAuthor.textContent = quote.author;
+                quoteSource.href = quote.source;
+                card.classList.remove('is-changing');
+            }, 180);
+        }
+
+        document.getElementById('quotePrev').addEventListener('click', () => showQuote(quoteIndex - 1));
+        document.getElementById('quoteNext').addEventListener('click', () => showQuote(quoteIndex + 1));
+        showQuote(quoteIndex);
+        window.setInterval(() => {
+            if (document.visibilityState === 'visible') showQuote(quoteIndex + 1);
+        }, 12000);
+
+        const goalForm = document.getElementById('goalForm');
+        const goalText = document.getElementById('goalText');
+        const goalDeadline = document.getElementById('goalDeadline');
+        const goalsList = document.getElementById('goalsList');
+        const GOALS_KEY = 'voughtflow-goals';
+
+        function getGoals() {
+            try {
+                const goals = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]');
+                return Array.isArray(goals) ? goals : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderGoals() {
+            const goals = getGoals();
+            goalsList.replaceChildren();
+            if (goals.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'goals-empty';
+                empty.textContent = 'Запиши цель, к которой хочешь прийти';
+                goalsList.appendChild(empty);
+                return;
+            }
+
+            goals.forEach(goal => {
+                const item = document.createElement('div');
+                item.className = `goal-item${goal.done ? ' is-done' : ''}`;
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = Boolean(goal.done);
+                checkbox.setAttribute('aria-label', goal.done ? 'Цель выполнена' : 'Отметить цель выполненной');
+                checkbox.addEventListener('change', () => {
+                    const updated = getGoals();
+                    const current = updated.find(entry => entry.id === goal.id);
+                    if (current) current.done = checkbox.checked;
+                    localStorage.setItem(GOALS_KEY, JSON.stringify(updated));
+                    renderGoals();
+                });
+
+                const content = document.createElement('div');
+                content.className = 'goal-content';
+                const title = document.createElement('div');
+                title.className = 'goal-title';
+                title.textContent = goal.text;
+                content.appendChild(title);
+                if (goal.deadline) {
+                    const date = new Date(`${goal.deadline}T00:00:00`);
+                    const deadline = document.createElement('time');
+                    deadline.className = 'goal-deadline';
+                    deadline.dateTime = goal.deadline;
+                    deadline.textContent = `Срок: ${new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)}`;
+                    content.appendChild(deadline);
+                }
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'goal-delete';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Удалить цель');
+                remove.addEventListener('click', () => {
+                    localStorage.setItem(GOALS_KEY, JSON.stringify(getGoals().filter(entry => entry.id !== goal.id)));
+                    renderGoals();
+                });
+                item.append(checkbox, content, remove);
+                goalsList.appendChild(item);
+            });
+        }
+
+        goalForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const text = goalText.value.trim();
+            if (!text) return;
+            const goals = getGoals();
+            goals.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, text, deadline: goalDeadline.value, done: false });
+            localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
+            goalForm.reset();
+            renderGoals();
+        });
+        renderGoals();
+
         function getTasks(year, month, day) {
             const raw = localStorage.getItem(getStorageKey(year, month, day));
             if (!raw) return [];
@@ -1419,7 +1822,8 @@
                 if (Array.isArray(parsed)) {
                     return parsed.map(t => ({
                         text: String(t.text || ''),
-                        minutes: Number(t.minutes) || 0
+                        minutes: Number(t.minutes) || 0,
+                        priority: Boolean(t.priority)
                     }));
                 }
                 return [];
@@ -1436,6 +1840,30 @@
             } else {
                 localStorage.setItem(key, JSON.stringify(filtered));
             }
+        }
+
+        function saveDoneIndexesForOrder(previousTasks, nextTasks) {
+            const doneKey = `done-${openDay.year}-${String(openDay.month + 1).padStart(2, '0')}-${String(openDay.day).padStart(2, '0')}`;
+            const oldDone = getDoneIndexes(openDay.year, openDay.month, openDay.day);
+            const nextDone = oldDone
+                .map(oldIndex => nextTasks.indexOf(previousTasks[oldIndex]))
+                .filter(index => index >= 0);
+            localStorage.setItem(doneKey, JSON.stringify(nextDone));
+        }
+
+        function reorderTask(fromIndex, toIndex) {
+            if (!Number.isInteger(fromIndex) || fromIndex === toIndex || fromIndex < 0 || toIndex < 0 ||
+                fromIndex >= currentTasks.length || toIndex >= currentTasks.length) return;
+
+            const previousTasks = currentTasks.slice();
+            const nextTasks = currentTasks.slice();
+            const [task] = nextTasks.splice(fromIndex, 1);
+            nextTasks.splice(toIndex, 0, task);
+            nextTasks.sort((a, b) => Number(Boolean(b.priority)) - Number(Boolean(a.priority)));
+            saveDoneIndexesForOrder(previousTasks, nextTasks);
+            currentTasks = nextTasks;
+            renderTasks();
+            saveAndRefresh();
         }
 
         function isToday(year, month, day) {
@@ -1565,6 +1993,10 @@
         }
 
         function renderTasks() {
+            const previousPositions = new Map(
+                [...tasksList.querySelectorAll('.task-item[data-task-id]')]
+                    .map(item => [item.dataset.taskId, item.getBoundingClientRect().top])
+            );
             tasksList.innerHTML = '';
 
             if (currentTasks.length === 0) {
@@ -1577,7 +2009,36 @@
 
             currentTasks.forEach((task, index) => {
                 const item = document.createElement('div');
-                item.className = 'task-item';
+                item.className = `task-item${task.priority ? ' is-priority' : ''}`;
+                item.dataset.taskId = getTaskAnimationId(task);
+
+                const dragHandle = document.createElement('span');
+                dragHandle.className = 'task-drag-handle';
+                dragHandle.textContent = '⠿';
+                dragHandle.title = 'Перетащите, чтобы изменить порядок';
+                dragHandle.draggable = true;
+                dragHandle.addEventListener('dragstart', event => {
+                    event.dataTransfer.setData('text/plain', String(index));
+                    event.dataTransfer.effectAllowed = 'move';
+                    item.classList.add('is-dragging');
+                });
+                dragHandle.addEventListener('dragend', () => item.classList.remove('is-dragging'));
+                item.addEventListener('dragover', event => {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    item.classList.add('is-drop-target');
+                });
+                item.addEventListener('dragleave', event => {
+                    if (!item.contains(event.relatedTarget)) item.classList.remove('is-drop-target');
+                });
+                item.addEventListener('drop', event => {
+                    event.preventDefault();
+                    item.classList.remove('is-drop-target');
+                    const fromIndex = Number(event.dataTransfer.getData('text/plain'));
+                    reorderTask(fromIndex, index);
+                });
+                item.addEventListener('dragend', () => item.classList.remove('is-drop-target'));
+                item.appendChild(dragHandle);
 
                 const num = document.createElement('div');
                 num.className = 'task-number';
@@ -1655,6 +2116,23 @@
                 fields.appendChild(timeRow);
                 item.appendChild(fields);
 
+                const priorityBtn = document.createElement('button');
+                priorityBtn.type = 'button';
+                priorityBtn.className = 'task-priority';
+                if (task.priority) priorityBtn.classList.add('is-active');
+                priorityBtn.textContent = task.priority ? '★' : '☆';
+                priorityBtn.title = task.priority ? 'Снять приоритет' : 'Закрепить вверху';
+                priorityBtn.setAttribute('aria-label', priorityBtn.title);
+                priorityBtn.addEventListener('click', () => {
+                    const previousTasks = currentTasks.slice();
+                    currentTasks[index].priority = !currentTasks[index].priority;
+                    currentTasks.sort((a, b) => Number(Boolean(b.priority)) - Number(Boolean(a.priority)));
+                    saveDoneIndexesForOrder(previousTasks, currentTasks);
+                    renderTasks();
+                    saveAndRefresh();
+                });
+                item.appendChild(priorityBtn);
+
                 const del = document.createElement('button');
                 del.className = 'task-delete';
                 del.title = 'Удалить';
@@ -1668,6 +2146,24 @@
 
                 tasksList.appendChild(item);
             });
+
+            const movedItems = [...tasksList.querySelectorAll('.task-item[data-task-id]')]
+                .map(item => ({ item, previousTop: previousPositions.get(item.dataset.taskId) }))
+                .filter(entry => entry.previousTop !== undefined)
+                .map(entry => ({ ...entry, offset: entry.previousTop - entry.item.getBoundingClientRect().top }))
+                .filter(entry => Math.abs(entry.offset) > 1);
+
+            movedItems.forEach(({ item, offset }) => {
+                item.style.transition = 'none';
+                item.style.transform = `translateY(${offset}px)`;
+            });
+            if (movedItems.length) {
+                tasksList.getBoundingClientRect();
+                requestAnimationFrame(() => movedItems.forEach(({ item }) => {
+                    item.style.transition = '';
+                    item.style.transform = '';
+                }));
+            }
         }
 
         function updateModalLoad() {
@@ -1702,6 +2198,7 @@
                        openDay.year, openDay.month, openDay.day);
             updateModalLoad();
             renderRightMenu();
+            if (taskSearchInput.value.trim()) searchSavedTasks(taskSearchInput.value);
         }
 
         addTaskBtn.addEventListener('click', () => {
@@ -1863,6 +2360,8 @@
         renderCalendar();
         renderRightMenu();
         renderUpcomingHolidays();
+        renderStudyNotes();
     </script>
+    <script src="theme.js"></script>
 </body>
 </html>
