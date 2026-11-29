@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календарь планов</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @font-face {
+            font-family: 'A Dream De La Danno';
+            src: url('fonts/ADreamDeLaDanno.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --card: #ffffff;
+            --border: #e8d0d9;
+            --text: #2d1520;
+            --text-dim: #8a5a6a;
+            --text-faint: #bda0aa;
+            --accent: #b83a6b;
+            --accent-2: #d44d7f;
+            --accent-3: #a02f5c;
+            --purple-soft: #fce8f0;
+            --pink-soft: #fce8f0;
+            --orange-soft: #fbe0e8;
+            --green: #2ecc71;
+            --yellow: #f5b400;
+            --red: #ff4d6d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3ecfa 50%, #ede4f7 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            color: var(--text);
+        }
+
+        .container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(184, 58, 107, 0.1),
+                        0 5px 20px rgba(106, 61, 158, 0.08);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: var(--pink-soft);
+            color: var(--accent);
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: scale(1.08);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .title-block {
+            text-align: center;
+            flex: 1;
+        }
+
+        h1 {
+            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-size: 2.4em;
+            font-weight: 800;
+            color: var(--text);
+            text-transform: capitalize;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85em;
+            margin-top: 6px;
+        }
+
+        .today-btn {
+            display: block;
+            margin: 0 auto 25px;
+            background: var(--purple-soft);
+            color: var(--accent-3);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-size: 0.88em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .today-btn:hover {
+            background: var(--accent-3);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr) 90px;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-dim);
+            padding: 10px 0;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .weekday.weekend {
+            color: var(--accent-2);
+        }
+
+        .weekday.load-header {
+            color: var(--accent-3);
+            font-size: 0.68em;
+            letter-spacing: 0.5px;
+        }
+
+        .week-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr) 90px;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: stretch;
+        }
+
+        .day {
+            background: #fdfaff;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            min-height: 110px;
+            padding: 10px;
+            position: relative;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .day:hover {
+            background: var(--pink-soft);
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(184, 58, 107, 0.18);
+        }
+
+        .day.empty {
+            background: transparent;
+            border: 1px dashed var(--border);
+            pointer-events: none;
+        }
+
+        .day.weekend {
+            background: #f7effa;
+            border-color: #e0cfe8;
+        }
+
+        .day.weekend:hover {
+            background: #f0e0f5;
+            border-color: var(--accent-2);
+            box-shadow: 0 10px 25px rgba(125, 44, 138, 0.2);
+        }
+
+        .day-number {
+            font-weight: 800;
+            color: var(--text);
+            font-size: 1em;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day.weekend .day-number {
+            color: var(--accent-2);
+        }
+
+        .day-mini-bar {
+            width: 26px;
+            height: 5px;
+            background: #ede0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .day-mini-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 3px;
+            background: var(--green);
+            transition: width 0.4s ease, 
+            background 0.3s ease;
+        }
+
+        .day-mini-fill.level-low { background: var(--green); }
+        .day-mini-fill.level-mid { background: var(--yellow); }
+        .day-mini-fill.level-high { background: var(--red); }
+
+        .day.today {
+            background: linear-gradient(135deg, #fce8f0, #fbe0e8);
+            border: 2px solid var(--accent);
+            box-shadow: 0 8px 20px rgba(184, 58, 107, 0.25);
+        }
+
+        .day.today .day-number {
+            color: var(--accent);
+        }
+
+        .day.today:hover {
+            box-shadow: 0 12px 28px rgba(184, 58, 107, 0.35);
+        }
+
+        .day-preview {
+            flex: 1;
+            font-size: 0.75em;
+            color: var(--text-dim);
+            line-height: 1.4;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        .day.today .day-preview {
+            color: var(--text);
+        }
+
+        .day-preview.empty-text {
+            font-style: italic;
+            color: var(--text-faint);
+        }
+
+        .day-task-preview {
+            display: block;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .day-task-time {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .day-total-hours {
+            margin-top: 4px;
+            font-size: 0.72em;
+            font-weight: 700;
+            color: var(--accent-3);
+            border-top: 1px dashed var(--border);
+            padding-top: 4px;
+        }
+
+        .load-bar {
+            background: #fce8f0;
+            border: 1.5px solid #e8d0d9;
+            border-radius: 16px;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .load-track {
+            width: 14px;
+            flex: 1;
+            background: #e8d0d9;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+            margin: 6px 0;
+        }
+
+        .load-fill {
+            width: 100%;
+            height: 0%;
+            border-radius: 10px;
+            background: var(--green);
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+            background 0.4s ease;
+        }
+
+        .load-fill.level-low { background: var(--green); }
+        .load-fill.level-mid { background: var(--yellow); }
+        .load-fill.level-high { background: var(--red); }
+
+        .load-percent {
+            font-size: 0.72em;
+            font-weight: 800;
+            color: var(--text-dim);
+            transition: color 0.3s ease;
+        }
+
+        .load-percent.level-low { color: var(--green); }
+        .load-percent.level-mid { color: var(--yellow); }
+        .load-percent.level-high { color: var(--red); }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+            font-size: 0.82em;
+            color: var(--text-dim);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.low { background: var(--green); }
+        .legend-dot.mid { background: var(--yellow); }
+        .legend-dot.high { background: var(--red); }
+
+        .info-section {
+            margin-top: 55px;
+            padding-top: 40px;
+            border-top: 2px solid #6a3d9e;
+        }
+
+        .info-section h2 {
+            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #6a3d9e;
+            font-weight: 800;
+        }
+
+        .info-section h2 span {
+            color: var(--accent);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #6a3d9e;
+            font-size: 0.88em;
+            margin-bottom: 32px;
+            opacity: 0.75;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .benefit-card {
+            background: #fdfaff;
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 26px 22px;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:nth-child(1) { background: #fce8f0; }
+        .benefit-card:nth-child(2) { background: #f3ecfa; }
+        .benefit-card:nth-child(3) { background: #f9e0ed; }
+        .benefit-card:nth-child(4) { background: #ede4f7; }
+        .benefit-card:nth-child(5) { background: #fbe5f0; }
+        .benefit-card:nth-child(6) { background: #f0e6fa; }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(106, 61, 158, 0.15);
+        }
+
+        .benefit-card h3 {
+            font-size: 1.05em;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .benefit-card p {
+            font-size: 0.88em;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .step {
+            display: flex;
+            gap: 18px;
+            background: #b83a6b;
+            border: none;
+            border-radius: 16px;
+            padding: 20px 22px;
+            align-items: flex-start;
+            box-shadow: none;
+        }
+
+        .step:hover {
+            background: #b83a6b;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #b83a6b;
+            font-weight: 800;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none;
+        }
+
+        .step-content h3 {
+            font-size: 1em;
+            color: var(--text);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .step-content p {
+            font-size: 0.88em;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .step-content code {
+            background: #ffffff;
+            color: #b83a6b;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+        }
+
+        .tips-box {
+            margin-top: 35px;
+            background: #f9e8f5;
+            border: 1.5px solid #eed4e8;
+            border-left: 5px solid var(--accent-2);
+            border-radius: 16px;
+            padding: 24px 26px;
+        }
+
+        .tips-box h3 {
+            font-size: 1.08em;
+            color: var(--accent-2);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .tips-box ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .tips-box li {
+            font-size: 0.88em;
+            color: #6b3d6e;
+            line-height: 1.6;
+            padding-left: 22px;
+            position: relative;
+        }
+
+        .tips-box li::before {
+            content: '-';
+            position: absolute;
+            left: 0;
+            color: var(--accent-2);
+            font-weight: 800;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 35px;
+            color: var(--text-faint);
+            font-size: 0.82em;
+        }
+
+        .day-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(45, 27, 61, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            padding: 30px 16px;
+            overflow-y: auto;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .day-modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px) scale(0.97); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .day-modal {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 620px;
+            width: 100%;
+            padding: 32px 30px;
+            position: relative;
+            box-shadow: 0 30px 70px rgba(45, 27, 61, 0.25);
+            animation: slideUp 0.3s ease;
+            margin: auto;
+        }
+
+        .day-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--pink-soft);
+            border: none;
+            font-size: 1.05em;
+            color: var(--accent);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .day-modal-close:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .day-modal-header {
+            margin-bottom: 22px;
+            padding-right: 30px;
+        }
+
+        .day-modal-date {
+            font-size: 0.82em;
+            color: var(--accent);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+
+        .day-modal-title {
+            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .day-modal-weekday {
+            color: var(--text-dim);
+            font-size: 0.88em;
+            margin-top: 4px;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .tasks-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .tasks-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tasks-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .task-item {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+            background: #fdfaff;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+            transition: all 0.25s ease;
+            animation: taskAppear 0.3s ease;
+        }
+
+        @keyframes taskAppear {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item:hover {
+            border-color: var(--accent);
+            background: var(--pink-soft);
+        }
+
+        .task-number {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: #fce8f0;
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: center;
+        }
+
+        .task-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid var(--border);
+            padding: 6px 4px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92em;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .task-input:focus {
+            border-bottom-color: var(--accent);
+        }
+
+        .task-input::placeholder {
+            color: var(--text-faint);
+            font-style: italic;
+        }
+
+        .task-time-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .task-time-label {
+            font-size: 0.78em;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .task-time-input {
+            width: 62px;
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 5px 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .task-time-input:focus {
+            border-color: var(--accent);
+            background: var(--pink-soft);
+        }
+
+        .task-time-input::-webkit-outer-spin-button,
+        .task-time-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .task-time-input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .task-time-unit {
+            font-size: 0.78em;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .task-time-hours {
+            margin-left: auto;
+            font-size: 0.8em;
+            color: var(--accent);
+            font-weight: 800;
+            padding: 4px 10px;
+            background: var(--pink-soft);
+            border-radius: 8px;
+        }
+
+        .task-delete {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--pink-soft);
+            border: none;
+            color: var(--accent);
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            align-self: center;
+        }
+
+        .task-delete:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .empty-tasks {
+            text-align: center;
+            padding: 24px 16px;
+            color: var(--text-faint);
+            font-size: 0.88em;
+            font-style: italic;
+            background: #fdfaff;
+            border: 1.5px dashed var(--border);
+            border-radius: 14px;
+        }
+
+        .add-task-btn {
+            width: 100%;
+            background: #fce8f0;
+            color: var(--accent);
+            border: 1.5px dashed #e8b0c5;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 0.92em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-task-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .day-load-section {
+            background: #fce8f0;
+            border: 1.5px solid #e8d0d9;
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-radius: 14px;
+        }
+
+        .day-load-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .day-load-label {
+            font-size: 0.85em;
+            color: var(--text-dim);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-load-value {
+            font-size: 1.05em;
+            font-weight: 800;
+            color: var(--text);
+            transition: color 0.3s ease;
+        }
+
+        .day-load-value.level-low { color: var(--green); }
+        .day-load-value.level-mid { color: var(--yellow); }
+        .day-load-value.level-high { color: var(--red); }
+
+        .day-load-track-horizontal {
+            height: 12px;
+            background: #e8d0d9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .day-load-fill-horizontal {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: var(--green);
+            transition: width 0.4s ease, 
+            background 0.4s ease;
+        }
+
+        .day-load-fill-horizontal.level-low { background: var(--green); }
+        .day-load-fill-horizontal.level-mid { background: var(--yellow); }
+        .day-load-fill-horizontal.level-high { background: var(--red); }
+
+        .day-load-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: var(--text-faint);
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .day-load-info strong {
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        .day-modal-footer {
+            margin-top: 22px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .day-modal-btn {
+            background: #fdfaff;
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 11px 22px;
+            border-radius: 11px;
+            font-size: 0.9em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .day-modal-btn:hover {
+            background: var(--pink-soft);
+            border-color: var(--accent);
+        }
+
+        .day-modal-btn.primary {
+            background: linear-gradient(135deg, #b83a6b, #d44d7f);
+            border: none;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(184, 58, 107, 0.35);
+        }
+
+        .day-modal-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(184, 58, 107, 0.5);
+        }
+
+        .day-modal-btn.danger {
+            color: var(--accent);
+            border-color: #f0d0e0;
+        }
+
+        .day-modal-btn.danger:hover {
+            background: var(--pink-soft);
+            border-color: var(--accent);
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 22px 14px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .weekdays,
+            .week-row {
+                grid-template-columns: repeat(7, 1fr) 46px;
+                gap: 5px;
+            }
+
+            .day {
+                min-height: 80px;
+                padding: 5px;
+                border-radius: 12px;
+            }
+
+            .day-number {
+                font-size: 0.75em;
+            }
+
+            .day-preview {
+                font-size: 0.6em;
+            }
+
+            .day-mini-bar {
+                width: 18px;
+                height: 4px;
+            }
+
+            .weekday {
+                font-size: 0.62em;
+                letter-spacing: 0.5px;
+            }
+
+            .load-track {
+                width: 8px;
+            }
+
+            .load-percent {
+                font-size: 0.58em;
+            }
+
+            .info-section h2 {
+                font-size: 1.4em;
+            }
+
+            .step {
+                padding: 16px;
+                gap: 12px;
+            }
+
+            .step-number {
+                width: 34px;
+                height: 34px;
+                font-size: 0.9em;
+            }
+
+            .burnout-btn {
+                padding: 14px 26px;
+                font-size: 0.95em;
+            }
+
+            .day-modal {
+                padding: 24px 18px;
+            }
+
+            .day-modal-title {
+                font-size: 1.5em;
+            }
+
+            .task-time-hours {
+                margin-left: 0;
+            }
+                .left-menu {
+        width: 64px;
+        padding: 16px 8px;
+            }
+
+            .left-menu-logo {
+                justify-content: center;
+                padding: 0 0 14px;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .left-menu-item {
+                justify-content: center;
+                padding: 10px;
+            }
+
+            .left-menu-label {
+                display: none;
+            }
+
+            .left-menu-footer {
+                display: none;
+            }
+
+            body {
+                padding: 20px 10px 20px 76px;
+            }
+            .left-menu-emergency {
+                padding: 10px 4px;
+                font-size: 0.7em;
+            }
+
+            .emergency-text {
+                display: none;
+            }
+
+            .emergency-icon {
+                font-size: 1.3em;
+            }
+
+            .left-menu-date {
+                font-size: 0.68em;
+                text-align: center;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="left-menu">
+    <div class="left-menu-logo">
+        <span class="logo-mark">К</span>
+        <span class="logo-text">Grindtrack</span>
+    </div>
+
+    <nav class="left-menu-nav">
+        <a href="index.html" class="left-menu-item active">
+            <span class="left-menu-icon"></span>
+            <span class="left-menu-label">Главная</span>
+        </a>
+        <a href="info-help.html" class="left-menu-item">
+            <span class="left-menu-icon"></span>
+            <span class="left-menu-label">Инструкция</span>
+        </a>
+
+        <a href="benefits.html" class="left-menu-item">
+            <span class="left-menu-icon"></span>
+            <span class="left-menu-label">Польза</span>
+        </a>
+    </nav>
+        <section class="left-holidays" aria-labelledby="leftHolidaysTitle">
+            <h2 class="left-holidays-title" id="leftHolidaysTitle">Ближайшие праздники</h2>
+            <div class="left-holidays-list" id="leftHolidaysList" aria-live="polite"></div>
+        </section>
+
+        <div class="left-menu-date" id="menuDate">—</div>
+    </div>
+</aside>
+
+<aside class="right-menu">
+    <div class="right-menu-header">
+        <div class="right-menu-label">Сегодня</div>
+        <div class="right-menu-date" id="rightTodayDate">—</div>
+    </div>
+
+    <div class="right-menu-stats">
+        <div class="right-stat">
+            <span class="right-stat-label">Дел всего</span>
+            <span class="right-stat-value" id="rightTaskCount">0</span>
+        </div>
+        <div class="right-stat">
+            <span class="right-stat-label">Выполнено</span>
+            <span class="right-stat-value right-stat-done" id="rightTaskDone">0</span>
+        </div>
+        <div class="right-stat">
+            <span class="right-stat-label">Время</span>
+            <span class="right-stat-value" id="rightTotalTime">0 мин</span>
+        </div>
+    </div>
+
+    <div class="right-menu-load">
+        <div class="right-load-header">
+            <span>Нагрузка</span>
+            <span id="rightLoadPercent">0%</span>
+        </div>
+        <div class="right-load-track">
+            <div class="right-load-fill" id="rightLoadFill"></div>
+        </div>
+    </div>
+
+    <div class="right-menu-tasks" id="rightTasksList">
+        <div class="right-empty">Пока нет дел на сегодня</div>
+    </div>
+</aside>
+
+    <div class="container">
+        <div class="header">
+            <button class="nav-btn" id="prevBtn" title="Предыдущий месяц">‹</button>
+            <div class="title-block">
+                <h1 id="monthTitle">Октябрь 2026</h1>
+                <p class="subtitle">Кликните по дню, чтобы добавить дела</p>
+            </div>
+            <button class="nav-btn" id="nextBtn" title="Следующий месяц">›</button>
+        </div>
+
+        <button class="today-btn" id="todayBtn">Сегодня</button>
+
+        <div class="weekdays">
+            <div class="weekday">Пн</div>
+            <div class="weekday">Вт</div>
+            <div class="weekday">Ср</div>
+            <div class="weekday">Чт</div>
+            <div class="weekday">Пт</div>
+            <div class="weekday weekend">Сб</div>
+            <div class="weekday weekend">Вс</div>
+            <div class="weekday load-header">Занятость</div>
+        </div>
+
+        <div id="calendarWeeks"></div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="legend-dot low"></span> Свободно (0–33%)</div>
+            <div class="legend-item"><span class="legend-dot mid"></span> Средне (34–66%)</div>
+            <div class="legend-item"><span class="legend-dot high"></span> Загружено (67–100%)</div>
+        </div>
+       
+        <p class="footer">Нагрузка дня считается по суммарному времени всех дел</p>
+    </div>
+
+    <div class="day-modal-overlay" id="dayModal">
+        <div class="day-modal">
+            <button class="day-modal-close" id="dayModalClose" title="Закрыть">✕</button>
+
+            <div class="day-modal-header">
+                <div class="day-modal-date" id="dayModalDate">День</div>
+                <div class="day-modal-title" id="dayModalTitle">1 октября</div>
+                <div class="day-modal-weekday" id="dayModalWeekday">Понедельник</div>
+            </div>
+
+            <div class="tasks-list" id="tasksList"></div>
+
+            <button class="add-task-btn" id="addTaskBtn">
+                <span>+ Добавить дело</span>
+            </button>
+
+            <div class="day-load-section">
+                <div class="day-load-header">
+                    <span class="day-load-label">Нагрузка дня</span>
+                    <span class="day-load-value" id="dayLoadValue">0%</span>
+                </div>
+                <div class="day-load-track-horizontal">
+                    <div class="day-load-fill-horizontal" id="dayLoadFill"></div>
+                </div>
+                <div class="day-load-info">
+                    <span>Всего времени: <strong id="dayTotalTime">0 мин</strong></span>
+                    <span id="dayLoadStatus">Свободный день</span>
+                </div>
+            </div>
+
+            <div class="day-modal-footer">
+                <button class="day-modal-btn danger" id="dayModalClear">Очистить день</button>
+                <button class="day-modal-btn primary" id="dayModalSave">Готово</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MONTHS = [
+            'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+        ];
+
+        const MONTHS_GENITIVE = [
+            'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+        ];
+
+        const WEEKDAYS_FULL = [
+            'Понедельник', 'Вторник', 'Среда', 'Четверг',
+            'Пятница', 'Суббота', 'Воскресенье'
+        ];
+
+        const MAX_DAY_MINUTES = 720;
+        const MAX_WEEK_MINUTES = 2400;
+
+        let currentDate = new Date();
+        currentDate.setDate(1);
+
+        const calendarWeeksEl = document.getElementById('calendarWeeks');
+        const monthTitleEl = document.getElementById('monthTitle');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const todayBtn = document.getElementById('todayBtn');
+
+        const dayModal = document.getElementById('dayModal');
+        const dayModalClose = document.getElementById('dayModalClose');
+        const dayModalDate = document.getElementById('dayModalDate');
+        const dayModalTitle = document.getElementById('dayModalTitle');
+        const dayModalWeekday = document.getElementById('dayModalWeekday');
+        const dayModalSave = document.getElementById('dayModalSave');
+        const dayModalClear = document.getElementById('dayModalClear');
+        const dayLoadValue = document.getElementById('dayLoadValue');
+        const dayLoadFill = document.getElementById('dayLoadFill');
+        const dayTotalTime = document.getElementById('dayTotalTime');
+        const dayLoadStatus = document.getElementById('dayLoadStatus');
+        const tasksList = document.getElementById('tasksList');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const rightTodayDate = document.getElementById('rightTodayDate');
+        const rightTaskCount = document.getElementById('rightTaskCount');
+        const rightTaskDone = document.getElementById('rightTaskDone');
+        const rightTotalTime = document.getElementById('rightTotalTime');
+        const rightLoadPercent = document.getElementById('rightLoadPercent');
+        const rightLoadFill = document.getElementById('rightLoadFill');
+        const rightTasksList = document.getElementById('rightTasksList');
+        const leftHolidaysList = document.getElementById('leftHolidaysList');
+
+        let openDay = { year: null, month: null, day: null, dayEl: null, weekRow: null, weekDays: null };
+        let currentTasks = [];
+
+        function getStorageKey(year, month, day) {
+            const m = String(month + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `tasks-${year}-${m}-${d}`;
+        }
+
+        function getDoneIndexes(year, month, day) {
+            const monthPart = String(month + 1).padStart(2, '0');
+            const dayPart = String(day).padStart(2, '0');
+            try {
+                const indexes = JSON.parse(localStorage.getItem(`done-${year}-${monthPart}-${dayPart}`) || '[]');
+                return Array.isArray(indexes) ? indexes : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function toggleTaskDone(year, month, day, index) {
+            const indexes = getDoneIndexes(year, month, day);
+            const position = indexes.indexOf(index);
+            if (position === -1) indexes.push(index);
+            else indexes.splice(position, 1);
+            const monthPart = String(month + 1).padStart(2, '0');
+            const dayPart = String(day).padStart(2, '0');
+            localStorage.setItem(`done-${year}-${monthPart}-${dayPart}`, JSON.stringify(indexes));
+        }
+
+        function renderRightMenu() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const day = now.getDate();
+            const weekDays = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            const tasks = getTasks(year, month, day);
+            const doneIndexes = getDoneIndexes(year, month, day);
+            const totalMinutes = getDayMinutes(tasks);
+            const percent = calcPercent(totalMinutes, MAX_DAY_MINUTES);
+
+            rightTodayDate.textContent = `${weekDays[now.getDay()]}, ${day} ${months[month]}`;
+            rightTaskCount.textContent = tasks.length;
+            rightTaskDone.textContent = doneIndexes.length;
+            rightTotalTime.textContent = formatTime(totalMinutes);
+            rightLoadPercent.textContent = `${percent}%`;
+            rightLoadFill.style.width = `${percent}%`;
+            rightLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
+            rightLoadFill.classList.add(getLevel(percent));
+            rightTasksList.replaceChildren();
+
+            if (tasks.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'right-empty';
+                empty.textContent = 'Пока нет дел на сегодня';
+                rightTasksList.appendChild(empty);
+                return;
+            }
+
+            tasks.forEach((task, index) => {
+                const done = doneIndexes.includes(index);
+                const item = document.createElement('div');
+                item.className = `right-task${done ? ' done' : ''}`;
+                const checkbox = document.createElement('button');
+                checkbox.type = 'button';
+                checkbox.className = 'right-task-checkbox';
+                checkbox.setAttribute('aria-label', done ? 'Отметить как невыполненное' : 'Отметить как выполненное');
+                checkbox.addEventListener('click', () => {
+                    toggleTaskDone(year, month, day, index);
+                    renderRightMenu();
+                });
+                const body = document.createElement('div');
+                body.className = 'right-task-body';
+                const title = document.createElement('div');
+                title.className = 'right-task-title';
+                title.textContent = task.text || 'Без названия';
+                body.appendChild(title);
+                if (task.minutes > 0) {
+                    const time = document.createElement('div');
+                    time.className = 'right-task-time';
+                    time.textContent = formatTime(task.minutes);
+                    body.appendChild(time);
+                }
+                item.append(checkbox, body);
+                rightTasksList.appendChild(item);
+            });
+        }
+
+        function renderUpcomingHolidays() {
+            const holidays = [
+                { month: 0, day: 1, name: 'Новый год' },
+                { month: 0, day: 7, name: 'Рождество Христово' },
+                { month: 1, day: 23, name: 'День защитника Отечества' },
+                { month: 2, day: 8, name: 'Международный женский день' },
+                { month: 4, day: 1, name: 'Праздник Весны и Труда' },
+                { month: 4, day: 9, name: 'День Победы' },
+                { month: 5, day: 12, name: 'День России' },
+                { month: 10, day: 4, name: 'День народного единства' }
+            ];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const upcoming = [];
+            for (let year = today.getFullYear(); upcoming.length < 3; year++) {
+                for (const holiday of holidays) {
+                    const date = new Date(year, holiday.month, holiday.day);
+                    if (date >= today) upcoming.push({ ...holiday, date });
+                    if (upcoming.length === 3) break;
+                }
+            }
+
+            leftHolidaysList.replaceChildren();
+            for (const holiday of upcoming) {
+                const item = document.createElement('div');
+                item.className = 'left-holiday';
+                const date = document.createElement('time');
+                date.className = 'left-holiday-date';
+                date.dateTime = holiday.date.toISOString().slice(0, 10);
+                date.textContent = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(holiday.date);
+                const name = document.createElement('span');
+                name.className = 'left-holiday-name';
+                name.textContent = holiday.name;
+                item.append(date, name);
+                leftHolidaysList.appendChild(item);
+            }
+        }
+
+        function getTasks(year, month, day) {
+            const raw = localStorage.getItem(getStorageKey(year, month, day));
+            if (!raw) return [];
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    return parsed.map(t => ({
+                        text: String(t.text || ''),
+                        minutes: Number(t.minutes) || 0
+                    }));
+                }
+                return [];
+            } catch (e) {
+                return [{ text: raw, minutes: 0 }];
+            }
+        }
+
+        function saveTasks(year, month, day, tasks) {
+            const key = getStorageKey(year, month, day);
+            const filtered = tasks.filter(t => t.text.trim() || t.minutes > 0);
+            if (filtered.length === 0) {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, JSON.stringify(filtered));
+            }
+        }
+
+        function isToday(year, month, day) {
+            const now = new Date();
+            return now.getFullYear() === year &&
+                   now.getMonth() === month &&
+                   now.getDate() === day;
+        }
+
+        function getDayMinutes(tasks) {
+            return tasks.reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
+        }
+
+        function calcPercent(minutes, max) {
+            let p = Math.round((minutes / max) * 100);
+            if (p > 100) p = 100;
+            return p;
+        }
+
+        function getLevel(percent) {
+            if (percent <= 33) return 'level-low';
+            if (percent <= 66) return 'level-mid';
+            return 'level-high';
+        }
+
+        function formatTime(minutes) {
+            if (minutes < 60) return minutes + ' мин';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            if (m === 0) return h + ' ч';
+            return h + ' ч ' + m + ' мин';
+        }
+
+        function updateDayMiniBar(dayEl, percent) {
+            const fill = dayEl.querySelector('.day-mini-fill');
+            if (!fill) return;
+            fill.classList.remove('level-low', 'level-mid', 'level-high');
+            fill.classList.add(getLevel(percent));
+            fill.style.width = percent + '%';
+        }
+
+        function updateWeekLoad(weekRow, weekDays) {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            let totalMinutes = 0;
+            weekDays.forEach(day => {
+                if (day !== null) {
+                    totalMinutes += getDayMinutes(getTasks(year, month, day));
+                }
+            });
+
+            const percent = calcPercent(totalMinutes, MAX_WEEK_MINUTES);
+
+            const fill = weekRow.querySelector('.load-fill');
+            const percentEl = weekRow.querySelector('.load-percent');
+
+            fill.classList.remove('level-low', 'level-mid', 'level-high');
+            percentEl.classList.remove('level-low', 'level-mid', 'level-high');
+
+            const level = getLevel(percent);
+            fill.classList.add(level);
+            percentEl.classList.add(level);
+
+            fill.style.height = percent + '%';
+            percentEl.textContent = percent + '%';
+        }
+
+        function refreshDay(dayEl, weekRow, weekDays, year, month, day) {
+            const tasks = getTasks(year, month, day);
+            const preview = dayEl.querySelector('.day-preview');
+
+            if (tasks.length === 0) {
+                preview.innerHTML = 'План...';
+                preview.classList.add('empty-text');
+            } else {
+                preview.classList.remove('empty-text');
+                let html = '';
+                const shown = tasks.slice(0, 3);
+                shown.forEach((task, i) => {
+                    const text = (task.text || 'Без названия').trim();
+                    const shortText = text.length > 18 ? text.slice(0, 18) + '…' : text;
+                    const timeStr = task.minutes > 0 ? formatTime(task.minutes) : '';
+                    html += `<span class="day-task-preview">${i + 1}. ${escapeHtml(shortText)}`;
+                    if (timeStr) html += ` <span class="day-task-time">${timeStr}</span>`;
+                    html += `</span>`;
+                });
+                if (tasks.length > 3) {
+                    html += `<span class="day-task-preview" style="color: var(--text-faint);">+ ещё ${tasks.length - 3}</span>`;
+                }
+                const total = getDayMinutes(tasks);
+                html += `<span class="day-total-hours">Итого: ${formatTime(total)}</span>`;
+                preview.innerHTML = html;
+            }
+
+            const totalMin = getDayMinutes(tasks);
+            const dayPercent = calcPercent(totalMin, MAX_DAY_MINUTES);
+            updateDayMiniBar(dayEl, dayPercent);
+
+            updateWeekLoad(weekRow, weekDays);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openDayModal(year, month, day, dayEl, weekRow, weekDays) {
+            openDay = { year, month, day, dayEl, weekRow, weekDays };
+
+            const dateObj = new Date(year, month, day);
+            const weekdayIndex = (dateObj.getDay() + 6) % 7;
+
+            dayModalDate.textContent = `День ${day}`;
+            dayModalTitle.textContent = `${day} ${MONTHS_GENITIVE[month]}`;
+            dayModalWeekday.textContent = WEEKDAYS_FULL[weekdayIndex];
+
+            currentTasks = getTasks(year, month, day).map(t => ({ ...t }));
+
+            renderTasks();
+            updateModalLoad();
+
+            dayModal.classList.add('active');
+        }
+
+        function renderTasks() {
+            tasksList.innerHTML = '';
+
+            if (currentTasks.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-tasks';
+                empty.textContent = 'Пока нет дел. Нажмите «Добавить дело», чтобы начать.';
+                tasksList.appendChild(empty);
+                return;
+            }
+
+            currentTasks.forEach((task, index) => {
+                const item = document.createElement('div');
+                item.className = 'task-item';
+
+                const num = document.createElement('div');
+                num.className = 'task-number';
+                num.textContent = index + 1;
+                item.appendChild(num);
+
+                const fields = document.createElement('div');
+                fields.className = 'task-fields';
+
+                const textInput = document.createElement('input');
+                textInput.type = 'text';
+                textInput.className = 'task-input';
+                textInput.placeholder = 'Что нужно сделать?';
+                textInput.value = task.text || '';
+                textInput.addEventListener('input', () => {
+                    currentTasks[index].text = textInput.value;
+                    saveAndRefresh();
+                });
+                fields.appendChild(textInput);
+
+                const timeRow = document.createElement('div');
+                timeRow.className = 'task-time-row';
+
+                const timeLabel = document.createElement('span');
+                timeLabel.className = 'task-time-label';
+                timeLabel.textContent = 'Время:';
+                timeRow.appendChild(timeLabel);
+
+                const hoursInput = document.createElement('input');
+                hoursInput.type = 'number';
+                hoursInput.min = 0;
+                hoursInput.max = 24;
+                hoursInput.className = 'task-time-input';
+                hoursInput.placeholder = '0';
+                hoursInput.value = task.minutes ? Math.floor(task.minutes / 60) : '';
+                timeRow.appendChild(hoursInput);
+
+                const hLabel = document.createElement('span');
+                hLabel.className = 'task-time-unit';
+                hLabel.textContent = 'ч';
+                timeRow.appendChild(hLabel);
+
+                const minutesInput = document.createElement('input');
+                minutesInput.type = 'number';
+                minutesInput.min = 0;
+                minutesInput.max = 59;
+                minutesInput.step = 5;
+                minutesInput.className = 'task-time-input';
+                minutesInput.placeholder = '0';
+                minutesInput.value = task.minutes ? (task.minutes % 60) : '';
+                timeRow.appendChild(minutesInput);
+
+                const mLabel = document.createElement('span');
+                mLabel.className = 'task-time-unit';
+                mLabel.textContent = 'мин';
+                timeRow.appendChild(mLabel);
+
+                const hoursBadge = document.createElement('span');
+                hoursBadge.className = 'task-time-hours';
+                hoursBadge.textContent = task.minutes > 0 ? formatTime(task.minutes) : '-';
+                timeRow.appendChild(hoursBadge);
+
+                function updateMinutes() {
+                    const h = Math.max(0, Math.min(24, parseInt(hoursInput.value) || 0));
+                    const m = Math.max(0, Math.min(59, parseInt(minutesInput.value) || 0));
+                    const total = h * 60 + m;
+                    currentTasks[index].minutes = total;
+                    hoursBadge.textContent = total > 0 ? formatTime(total) : '-';
+                    saveAndRefresh();
+                }
+
+                hoursInput.addEventListener('input', updateMinutes);
+                minutesInput.addEventListener('input', updateMinutes);
+
+                fields.appendChild(timeRow);
+                item.appendChild(fields);
+
+                const del = document.createElement('button');
+                del.className = 'task-delete';
+                del.title = 'Удалить';
+                del.textContent = '×';
+                del.addEventListener('click', () => {
+                    currentTasks.splice(index, 1);
+                    renderTasks();
+                    saveAndRefresh();
+                });
+                item.appendChild(del);
+
+                tasksList.appendChild(item);
+            });
+        }
+
+        function updateModalLoad() {
+            const totalMinutes = getDayMinutes(currentTasks);
+            const percent = calcPercent(totalMinutes, MAX_DAY_MINUTES);
+            const level = getLevel(percent);
+
+            dayLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
+            dayLoadValue.classList.remove('level-low', 'level-mid', 'level-high');
+
+            dayLoadFill.classList.add(level);
+            dayLoadValue.classList.add(level);
+
+            dayLoadFill.style.width = percent + '%';
+            dayLoadValue.textContent = percent + '%';
+            dayTotalTime.textContent = formatTime(totalMinutes);
+
+            let status;
+            if (percent === 0) status = 'Свободный день';
+            else if (percent <= 33) status = 'Легкий день';
+            else if (percent <= 66) status = 'Умеренная нагрузка';
+            else if (percent <= 90) status = 'Загруженный день';
+            else status = 'Очень загруженный день';
+
+            dayLoadStatus.textContent = status;
+        }
+
+        function saveAndRefresh() {
+            if (openDay.year === null) return;
+            saveTasks(openDay.year, openDay.month, openDay.day, currentTasks);
+            refreshDay(openDay.dayEl, openDay.weekRow, openDay.weekDays,
+                       openDay.year, openDay.month, openDay.day);
+            updateModalLoad();
+            renderRightMenu();
+        }
+
+        addTaskBtn.addEventListener('click', () => {
+            currentTasks.push({ text: '', minutes: 0 });
+            renderTasks();
+            setTimeout(() => {
+                const inputs = tasksList.querySelectorAll('.task-input');
+                if (inputs.length) {
+                    inputs[inputs.length - 1].focus();
+                    tasksList.scrollTop = tasksList.scrollHeight;
+                }
+            }, 50);
+        });
+
+        dayModalSave.addEventListener('click', closeDayModal);
+        dayModalClose.addEventListener('click', closeDayModal);
+
+        dayModalClear.addEventListener('click', () => {
+            if (currentTasks.length === 0) {
+                closeDayModal();
+                return;
+            }
+            if (confirm('Удалить все дела этого дня?')) {
+                currentTasks = [];
+                renderTasks();
+                saveAndRefresh();
+            }
+        });
+
+        dayModal.addEventListener('click', (e) => {
+            if (e.target === dayModal) closeDayModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && dayModal.classList.contains('active')) {
+                closeDayModal();
+            }
+        });
+
+        function closeDayModal() {
+            if (openDay.year !== null) {
+                saveAndRefresh();
+            }
+            dayModal.classList.remove('active');
+            openDay = { year: null, month: null, day: null, dayEl: null, weekRow: null, weekDays: null };
+            currentTasks = [];
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            monthTitleEl.textContent = `${MONTHS[month]} ${year}`;
+            calendarWeeksEl.innerHTML = '';
+
+            const firstDay = new Date(year, month, 1);
+            let startOffset = firstDay.getDay() - 1;
+            if (startOffset < 0) startOffset = 6;
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const cells = [];
+            for (let i = 0; i < startOffset; i++) cells.push(null);
+            for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+            while (cells.length % 7 !== 0) cells.push(null);
+
+            const weeks = [];
+            for (let i = 0; i < cells.length; i += 7) {
+                weeks.push(cells.slice(i, i + 7));
+            }
+
+            weeks.forEach(weekDays => {
+                const weekRow = document.createElement('div');
+                weekRow.className = 'week-row';
+
+                weekDays.forEach(day => {
+                    if (day === null) {
+                        const empty = document.createElement('div');
+                        empty.className = 'day empty';
+                        weekRow.appendChild(empty);
+                        return;
+                    }
+
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'day';
+
+                    const dateObj = new Date(year, month, day);
+                    const weekday = dateObj.getDay();
+
+                    if (weekday === 0 || weekday === 6) {
+                        dayEl.classList.add('weekend');
+                    }
+                    if (isToday(year, month, day)) {
+                        dayEl.classList.add('today');
+                    }
+
+                    const numberEl = document.createElement('div');
+                    numberEl.className = 'day-number';
+
+                    const numberText = document.createElement('span');
+                    numberText.textContent = day;
+                    numberEl.appendChild(numberText);
+
+                    const miniBar = document.createElement('div');
+                    miniBar.className = 'day-mini-bar';
+                    miniBar.innerHTML = '<div class="day-mini-fill"></div>';
+                    numberEl.appendChild(miniBar);
+
+                    dayEl.appendChild(numberEl);
+
+                    const preview = document.createElement('div');
+                    preview.className = 'day-preview empty-text';
+                    preview.textContent = 'План...';
+                    dayEl.appendChild(preview);
+
+                    dayEl.addEventListener('click', () => {
+                        openDayModal(year, month, day, dayEl, weekRow, weekDays);
+                    });
+
+                    weekRow.appendChild(dayEl);
+                });
+
+                const loadBar = document.createElement('div');
+                loadBar.className = 'load-bar';
+                loadBar.innerHTML = `
+                    <div class="load-track">
+                        <div class="load-fill"></div>
+                    </div>
+                    <div class="load-percent">0%</div>
+                `;
+                weekRow.appendChild(loadBar);
+
+                calendarWeeksEl.appendChild(weekRow);
+
+                weekDays.forEach((day, idx) => {
+                    if (day === null) return;
+                    const dayEl = weekRow.children[idx];
+                    refreshDay(dayEl, weekRow, weekDays, year, month, day);
+                });
+            });
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        todayBtn.addEventListener('click', () => {
+            const now = new Date();
+            currentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            renderCalendar();
+        });
+
+        renderCalendar();
+        renderRightMenu();
+        renderUpcomingHolidays();
+    </script>
+</body>
+</html>

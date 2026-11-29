@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Почему календарь помогает</title>
+    <style>
+        @font-face {
+            font-family: 'A Dream De La Danno';
+            src: url('fonts/ADreamDeLaDanno.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --card: #ffffff;
+            --border: #e8d9e4;
+            --text: #2d1b3d;
+            --text-dim: #8a6f8f;
+            --text-faint: #bda5c2;
+            --accent: #b83a6b;
+            --accent-2: #7d2c8a;
+            --accent-3: #6a3d9e;
+            --purple-soft: #f3ecfa;
+            --pink-soft: #fce8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3ecfa 50%, #ede4f7 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text);
+        }
+
+        .container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: 0 20px 50px rgba(184, 58, 107, 0.1);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--pink-soft);
+            color: var(--accent);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            margin-bottom: 28px;
+        }
+
+        .back-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        h1 {
+            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-size: 2.4em;
+            text-align: center;
+            color: var(--text);
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.95em;
+            margin-bottom: 38px;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .benefit-card {
+            background: #fdfaff;
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 26px 22px;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:nth-child(1) { background: #fce8f0; }
+        .benefit-card:nth-child(2) { background: #f3ecfa; }
+        .benefit-card:nth-child(3) { background: #f9e0ed; }
+        .benefit-card:nth-child(4) { background: #ede4f7; }
+        .benefit-card:nth-child(5) { background: #fbe5f0; }
+        .benefit-card:nth-child(6) { background: #f0e6fa; }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(106, 61, 158, 0.15);
+        }
+
+        .benefit-card h3 {
+            font-size: 1.05em;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .benefit-card p {
+            font-size: 0.88em;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Назад к календарю</a>
+
+        <h1>Почему этот календарь помогает</h1>
+        <p class="subtitle">Простой инструмент, который делает больше, чем кажется</p>
+
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <h3>Разгружает голову</h3>
+                <p>Когда план записан, мозг перестаёт его удерживать. Вы освобождаете внимание для важных дел и меньше тревожитесь о забытом.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>Всё видно сразу</h3>
+                <p>Весь месяц перед глазами. Не нужно листать блокноты или вспоминать — просто открыли и посмотрели, что запланировано.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>Баланс нагрузки</h3>
+                <p>Шкала занятости показывает, где вы перегружены, а где есть свободное время. Помогает не переоценивать свои силы и не выгорать.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>Фокус на главном</h3>
+                <p>Записывая дела заранее, вы отделяете важное от второстепенного. Легче расставить приоритеты и не распыляться.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>Чувство прогресса</h3>
+                <p>Зачёркнутые или выполненные планы дают ощущение движения вперёд. Это поддерживает мотивацию и снижает прокрастинацию.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>Точный расчёт времени</h3>
+                <p>Указывая время на каждое дело, вы видите реальную нагрузку дня. Это помогает не планировать больше, чем можете сделать.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
