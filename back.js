@@ -401,7 +401,7 @@ function renderTasks() {
 
         const hoursBadge = document.createElement('span');
         hoursBadge.className = 'task-time-hours';
-        hoursBadge.textContent = task.minutes > 0 ? formatTime(task.minutes) : '—';
+        hoursBadge.textContent = task.minutes > 0 ? formatTime(task.minutes) : '-';
         timeRow.appendChild(hoursBadge);
 
         function updateMinutes() {
@@ -409,7 +409,7 @@ function renderTasks() {
             const m = Math.max(0, Math.min(59, parseInt(minutesInput.value) || 0));
             const total = h * 60 + m;
             currentTasks[index].minutes = total;
-            hoursBadge.textContent = total > 0 ? formatTime(total) : '—';
+            hoursBadge.textContent = total > 0 ? formatTime(total) : '-';
             saveAndRefresh();
         }
 

@@ -1178,7 +1178,7 @@
             <div class="right-goals-list" id="goalsList" aria-live="polite"></div>
         </details>
 
-        <div class="left-menu-date" id="menuDate">—</div>
+        <div class="left-menu-date" id="menuDate">-</div>
     </div>
 </aside>
 
@@ -1186,7 +1186,7 @@
     <button class="mobile-menu-close" type="button" data-close-menu aria-label="Закрыть панель">×</button>
     <div class="right-menu-header">
         <div class="right-menu-label">Сегодня</div>
-        <div class="right-menu-date" id="rightTodayDate">—</div>
+        <div class="right-menu-date" id="rightTodayDate">-</div>
     </div>
 
     <div class="right-menu-stats">
@@ -1462,7 +1462,7 @@
             rightWeekLoadFill.classList.add(getLevel(weekPercent));
             const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
             const dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
-            rightWeekLoadDates.textContent = dateLabel.format(weekStart) + ' — ' + dateLabel.format(weekEnd);
+            rightWeekLoadDates.textContent = dateLabel.format(weekStart) + ' - ' + dateLabel.format(weekEnd);
             rightWeekLoadTime.textContent = formatTime(weekMinutes) + ' из 40 ч';
             rightTasksList.replaceChildren();
 
@@ -1705,7 +1705,7 @@
                 source: 'https://www.un.org/en/observances/human-rights-day/past-observance-2019'
             },
             {
-                text: 'Вчера — история, завтра — загадка, а сегодня — подарок. Поэтому оно и называется настоящим.',
+                text: 'Вчера - история, завтра - загадка, а сегодня - подарок. Поэтому оно и называется настоящим.',
                 author: 'Мастер Угвей · «Кунг-фу Панда»',
                 source: 'https://clip.cafe/kung-fu-panda-2008/maybe-i-should-just-quit-go-back-making-noodles/'
             },
