@@ -278,6 +278,7 @@ body.dark-theme .empty-tasks {
 .settings-picker { display: flex; flex-direction: column; gap: 8px; }
 .theme-control.in-sidebar { margin-top: auto; padding-top: 14px; }
 .theme-control.floating-settings { position: fixed; right: 16px; bottom: 16px; z-index: 1000; width: 180px; }
+.theme-control.in-page-settings { position: fixed; right: 16px; bottom: 16px; z-index: 1000; width: 180px; }
 
 body[data-text-size="small"] { font-size: 14px; }
 body[data-text-size="normal"] { font-size: 16px; }
@@ -1139,46 +1140,87 @@ body[data-theme="warm"] .quote-controls button { color: var(--text); background:
 
 /* Mobile layout: compact bottom navigation with a full-width calendar. */
 .mobile-menu-bar, .mobile-menu-overlay, .mobile-menu-close { display: none; }
+.mobile-page-toolbar { display: contents; }
 @media (max-width: 700px) {
-    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+    html {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        scrollbar-gutter: stable;
+    }
+    body { width: 100%; max-width: 100%; overflow-x: hidden; }
     body {
-        display: block;
-        min-height: 100vh;
-        padding: calc(66px + env(safe-area-inset-top)) 10px 16px !important;
+        display: block !important;
+        min-height: 100svh;
+        padding: 10px 10px calc(16px + env(safe-area-inset-bottom)) !important;
     }
     body > .container {
         display: block;
-        width: 100%;
-        max-width: none;
+        width: 100% !important;
+        max-width: none !important;
         min-width: 0;
         margin: 0;
-        padding: clamp(14px, 4vw, 22px);
+        padding: clamp(14px, 4vw, 20px) !important;
+        border-radius: 20px;
+    }
+    .mobile-page-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 6px 10px;
+        margin: calc(-1 * clamp(14px, 4vw, 20px)) calc(-1 * clamp(14px, 4vw, 20px)) 14px;
+        padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+        background: color-mix(in srgb, var(--card, #fff) 96%, transparent);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+    }
+    .mobile-page-toolbar > .back-btn {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+    .mobile-page-toolbar > .theme-control.in-page-settings {
+        flex: 0 1 170px;
+        width: min(48%, 170px);
+        margin: 0;
+    }
+    .mobile-page-toolbar > .theme-control.in-page-settings.is-open {
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: none;
     }
     .mobile-menu-bar {
         position: fixed;
         inset: 0 0 auto;
         z-index: 1001;
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
         gap: 10px;
-        padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+        padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
         background: color-mix(in srgb, var(--card, #fff) 94%, transparent);
         border-bottom: 1px solid var(--border);
         backdrop-filter: blur(12px);
     }
     .mobile-menu-trigger {
-        min-width: 48px;
-        min-height: 48px;
-        padding: 8px 14px;
+        flex: 0 1 150px;
+        width: min(42vw, 150px);
+        max-width: 150px;
+        min-width: 0;
+        height: 42px;
+        min-height: 42px;
+        padding: 6px 10px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         color: var(--accent);
         background: var(--pink-soft);
         border: 1px solid var(--border);
         border-radius: 14px;
-        font: 700 1rem 'Segoe UI', sans-serif;
+        font: 700 .9rem 'Segoe UI', sans-serif;
         cursor: pointer;
         touch-action: manipulation;
     }
@@ -1252,24 +1294,23 @@ body[data-theme="warm"] .quote-controls button { color: var(--text); background:
     .left-menu-item:hover { transform: none; }
     .left-menu-icon { width: auto; }
     .left-menu-label { flex: 0 1 auto; }
-    .weekdays, .calendar, .week-row {
-        min-width: 0;
+    .theme-control.floating-settings,
+    .theme-control.in-page-settings {
+        position: relative;
+        inset: auto;
+        z-index: auto;
         width: 100%;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: clamp(2px, .8vw, 5px);
+        margin: 10px 0 18px;
     }
-    .day { min-width: 0; min-height: clamp(68px, 18vw, 92px); padding: 4px; }
-    .day-number { font-size: clamp(.68em, 2.8vw, .84em); }
-    .day-preview { min-width: 0; overflow-wrap: anywhere; font-size: clamp(.5em, 1.9vw, .64em); line-height: 1.2; }
-    .day-preview > * { overflow-wrap: anywhere; }
-    .weekday { min-width: 0; padding: 7px 0; font-size: clamp(.56em, 2.1vw, .68em); letter-spacing: 0; }
-    .weekdays .load-header, .week-row .load-bar { display: none; }
-    .theme-control.floating-settings { position: static; width: 100%; }
+    .theme-control.in-sidebar { width: 100%; }
+    .theme-settings-button { min-height: 42px; padding: 8px 10px; font-size: .9em; }
+    .theme-picker { max-width: 100%; }
+    .theme-picker select { max-width: 100%; min-height: 40px; }
+    .back-btn { min-height: 42px; margin-bottom: 8px; padding: 8px 12px; font-size: .86em; }
+    body:has(.mobile-menu-bar) { padding-top: calc(60px + env(safe-area-inset-top)) !important; }
     :is(button, a, summary, input, select) { touch-action: manipulation; }
 }
 @media (max-width: 380px) {
     body { padding-right: 7px !important; padding-left: 7px !important; }
     .left-menu-item { flex-direction: column; gap: 2px; font-size: .66em; }
-    .day { min-height: 64px; padding: 3px; }
-    .day-preview { font-size: .48em; }
 }

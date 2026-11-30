@@ -52,7 +52,20 @@
         control.classList.add('in-sidebar');
         sidebar.appendChild(control);
     } else {
-        control.classList.add('floating-settings');
-        document.body.appendChild(control);
+        control.classList.add('in-page-settings');
+        const container = document.querySelector('.container');
+        const backLink = container?.querySelector('.back-btn');
+        if (container) {
+            let toolbar = container.querySelector('.mobile-page-toolbar');
+            if (!toolbar) {
+                toolbar = document.createElement('div');
+                toolbar.className = 'mobile-page-toolbar';
+                if (backLink) toolbar.appendChild(backLink);
+                container.prepend(toolbar);
+            }
+            toolbar.appendChild(control);
+        } else {
+            document.body.appendChild(control);
+        }
     }
 })();
