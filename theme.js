@@ -23,7 +23,7 @@
 
     const control = document.createElement('section');
     control.className = 'theme-control';
-    control.innerHTML = '<button class="theme-settings-button" type="button" aria-expanded="false">⚙ Настройки</button>' +
+    control.innerHTML = '<button class="theme-settings-button" type="button" aria-expanded="false">Настройки</button>' +
         '<div class="settings-picker">' +
         '<label class="theme-picker"><span>Тема оформления</span><select aria-label="Выбрать тему оформления">' +
         Object.entries(themes).map(([value, label]) => `<option value="${value}">${label}</option>`).join('') +

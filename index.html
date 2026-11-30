@@ -1214,6 +1214,19 @@
         </div>
     </div>
 
+    <div class="right-menu-load right-menu-week-load">
+        <div class="right-load-header">
+            <span>Нагрузка на неделю</span>
+            <span id="rightWeekLoadPercent">0%</span>
+        </div>
+        <div class="right-load-track">
+            <div class="right-load-fill" id="rightWeekLoadFill"></div>
+        </div>
+        <div class="right-load-caption">
+            <span id="rightWeekLoadDates"></span>
+            <span id="rightWeekLoadTime">0 ч из 40 ч</span>
+        </div>
+    </div>
     <section class="right-search" aria-label="Поиск дел">
         <label class="right-search-label" for="taskSearchInput">Найти дело</label>
         <input id="taskSearchInput" class="right-search-input" type="search" placeholder="Например, уроки" autocomplete="off">
@@ -1368,6 +1381,10 @@
         const rightTotalTime = document.getElementById('rightTotalTime');
         const rightLoadPercent = document.getElementById('rightLoadPercent');
         const rightLoadFill = document.getElementById('rightLoadFill');
+        const rightWeekLoadPercent = document.getElementById('rightWeekLoadPercent');
+        const rightWeekLoadFill = document.getElementById('rightWeekLoadFill');
+        const rightWeekLoadDates = document.getElementById('rightWeekLoadDates');
+        const rightWeekLoadTime = document.getElementById('rightWeekLoadTime');
         const rightTasksList = document.getElementById('rightTasksList');
         const taskSearchInput = document.getElementById('taskSearchInput');
         const taskSearchResults = document.getElementById('taskSearchResults');
@@ -1430,6 +1447,23 @@
             rightLoadFill.style.width = `${percent}%`;
             rightLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
             rightLoadFill.classList.add(getLevel(percent));
+
+            const weekStart = new Date(year, month, day);
+            weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+            let weekMinutes = 0;
+            for (let offset = 0; offset < 7; offset++) {
+                const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + offset);
+                weekMinutes += getDayMinutes(getTasks(date.getFullYear(), date.getMonth(), date.getDate()));
+            }
+            const weekPercent = calcPercent(weekMinutes, MAX_WEEK_MINUTES);
+            rightWeekLoadPercent.textContent = weekPercent + '%';
+            rightWeekLoadFill.style.width = weekPercent + '%';
+            rightWeekLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
+            rightWeekLoadFill.classList.add(getLevel(weekPercent));
+            const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+            const dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
+            rightWeekLoadDates.textContent = dateLabel.format(weekStart) + ' — ' + dateLabel.format(weekEnd);
+            rightWeekLoadTime.textContent = formatTime(weekMinutes) + ' из 40 ч';
             rightTasksList.replaceChildren();
 
             if (tasks.length === 0) {
