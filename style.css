@@ -23,6 +23,7 @@ body {
     padding: 40px;
     max-width: 900px;
     width: 100%;
+    min-width: 0;
 }
 
 h1 {
@@ -488,7 +489,7 @@ body[data-theme="warm"] .theme-settings-button {
     .theme-control.floating-settings { right: 8px; bottom: 8px; }
 }
 
-/* Общие правила для страниц на узких экранах */
+/* РћР±С‰РёРµ РїСЂР°РІРёР»Р° РґР»СЏ СЃС‚СЂР°РЅРёС† РЅР° СѓР·РєРёС… СЌРєСЂР°РЅР°С… */
 @media (max-width: 700px) {
     body {
         padding: 68px 10px 18px !important;
@@ -1153,7 +1154,7 @@ body[data-theme="warm"] .quote-controls button { color: var(--text); background:
 }
 
 .right-task-checkbox::after {
-    content: '✓';
+    content: 'вњ“';
     opacity: 0;
     transition: opacity 0.2s ease;
 }
@@ -1232,4 +1233,27 @@ body[data-theme="warm"] .quote-controls button { color: var(--text); background:
     .weekday {
         font-size: 0.75em;
     }
+}
+
+/* Mobile layout: bottom navigation and fluid content. */
+@media (max-width: 700px) {
+    html, body { max-width: 100%; overflow-x: clip; }
+    body { min-height: 100vh; padding: 16px 12px calc(82px + env(safe-area-inset-bottom)) !important; align-items: stretch; }
+    .container { width: 100%; max-width: 100%; min-width: 0; padding: clamp(16px, 4vw, 24px); border-radius: 20px; }
+    .left-menu { inset: auto 0 0; width: 100%; height: auto; min-height: 64px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; flex-direction: row; justify-content: center; gap: 0; overflow: visible; box-shadow: 0 -4px 18px rgba(49, 24, 57, .10); }
+    .left-menu-logo, .left-holidays, .left-menu-footer, .left-menu-date { display: none !important; }
+    .left-menu-nav { width: min(100%, 480px); flex-direction: row; justify-content: space-around; gap: 6px; }
+    .left-menu-item { flex: 1 1 0; min-width: 0; min-height: 48px; justify-content: center; gap: 5px; padding: 8px 5px; font-size: clamp(.68em, 2.7vw, .85em); white-space: normal; text-align: center; }
+    .left-menu-item:hover { transform: none; }
+    .left-menu-label { flex: 0 1 auto; }
+    .right-menu { display: none !important; }
+    .theme-control.floating-settings { right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(180px, calc(100vw - 16px)); }
+    :is(button, a, summary, input, select) { touch-action: manipulation; }
+}
+@media (max-width: 380px) {
+    body { padding-right: 8px !important; padding-left: 8px !important; }
+    .left-menu-item { flex-direction: column; gap: 2px; font-size: .68em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
