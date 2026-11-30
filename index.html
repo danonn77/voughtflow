@@ -1033,45 +1033,17 @@
             border-color: var(--accent);
         }
 
-        @media (max-width: 700px) {
-            html, body { max-width: 100%; overflow-x: clip; }
-            body { padding: 12px 8px 18px; }
-            .container { width: 100%; max-width: 100%; min-width: 0; padding: clamp(14px, 4vw, 22px); border-radius: 20px; }
-            .header { gap: 8px; margin-bottom: 18px; }
-            .title-block { min-width: 0; }
-            h1 { font-size: clamp(1.25em, 6vw, 1.6em); overflow-wrap: anywhere; }
-            .subtitle { font-size: .78em; line-height: 1.35; }
-            .nav-btn { width: 42px; height: 42px; border-radius: 12px; }
-            .today-btn { min-height: 44px; margin-bottom: 18px; }
-            .weekdays, .week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(2px, 1vw, 5px); }
-            .weekdays .load-header, .week-row .load-bar { display: none; }
-            .day { min-width: 0; min-height: clamp(66px, 18vw, 92px); padding: 4px; border-radius: 9px; }
-            .day-number { font-size: clamp(.68em, 2.7vw, .82em); }
-            .day-preview { min-width: 0; max-height: 4.2em; overflow: hidden; font-size: clamp(.5em, 2vw, .64em); line-height: 1.25; overflow-wrap: anywhere; }
-            .day-preview > * { overflow-wrap: anywhere; }
-            .day-mini-bar { width: 16px; height: 4px; }
-            .weekday { min-width: 0; padding: 7px 0; font-size: clamp(.56em, 2.2vw, .68em); letter-spacing: 0; }
-            .day-modal { width: min(100% - 20px, 560px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 20px 14px; }
-            .task-item { min-width: 0; gap: 8px; padding: 10px; }
-            .task-fields, .task-input { min-width: 0; }
-            .task-input { width: 100%; }
-            .task-time-row, .day-modal-actions { flex-wrap: wrap; gap: 8px; }
-            .day-modal-btn { min-height: 44px; }
-            .info-section h2 { font-size: 1.4em; }
-            .step { padding: 16px; gap: 12px; }
-            .step-number { width: 34px; height: 34px; font-size: .9em; }
-            .burnout-btn { min-height: 48px; padding: 12px 20px; font-size: .95em; }
-        }
-        @media (max-width: 380px) {
-            .header { gap: 5px; }
-            .nav-btn { width: 36px; height: 40px; }
-            .day { min-height: 64px; padding: 3px; }
-            .day-preview { font-size: .5em; }
-            .task-time-input { width: 54px; }
-        }    </style>
+    </style>
 </head>
 <body>
-    <aside class="left-menu">
+<div class="mobile-menu-bar" aria-label="Мобильная навигация">
+    <button class="mobile-menu-trigger" id="openLeftMenu" type="button" aria-label="Открыть меню навигации" aria-controls="leftMenu" aria-expanded="false">☰ <span>Меню</span></button>
+    <button class="mobile-menu-trigger" id="openRightMenu" type="button" aria-label="Открыть панель статистики" aria-controls="rightMenu" aria-expanded="false">☷ <span>Сегодня</span></button>
+</div>
+<div class="mobile-menu-overlay" id="mobileMenuOverlay" hidden></div>
+
+<aside class="left-menu" id="leftMenu" aria-label="Навигация">
+    <button class="mobile-menu-close" type="button" data-close-menu aria-label="Закрыть меню">×</button>
     <div class="left-menu-logo">
         <img class="logo-mark" src="logo-voughtflow.svg" alt="Логотип VoughtFlow">
         <span class="logo-text">VoughtFlow</span>
@@ -1112,7 +1084,8 @@
     </div>
 </aside>
 
-<aside class="right-menu">
+<aside class="right-menu" id="rightMenu" aria-label="Статистика и дела">
+    <button class="mobile-menu-close" type="button" data-close-menu aria-label="Закрыть панель">×</button>
     <div class="right-menu-header">
         <div class="right-menu-label">Сегодня</div>
         <div class="right-menu-date" id="rightTodayDate">—</div>
@@ -2441,5 +2414,52 @@
         renderStudyNotes();
     </script>
     <script src="theme.js"></script>
+    <script>
+        (() => {
+            const overlay = document.getElementById('mobileMenuOverlay');
+            const leftPanel = document.getElementById('leftMenu');
+            const rightPanel = document.getElementById('rightMenu');
+            const openLeft = document.getElementById('openLeftMenu');
+            const openRight = document.getElementById('openRightMenu');
+            if (!overlay || !leftPanel || !rightPanel) return;
+
+            const triggers = [openLeft, openRight];
+            let activePanel = null;
+            let previousOverflow = '';
+
+            function closePanels() {
+                if (!activePanel) return;
+                activePanel.classList.remove('is-open');
+                triggers.forEach(button => button?.setAttribute('aria-expanded', 'false'));
+                overlay.hidden = true;
+                document.body.classList.remove('mobile-panel-open');
+                document.body.style.overflow = previousOverflow;
+                activePanel = null;
+            }
+
+            function openPanel(panel, trigger) {
+                closePanels();
+                previousOverflow = document.body.style.overflow;
+                activePanel = panel;
+                panel.classList.add('is-open');
+                overlay.hidden = false;
+                document.body.classList.add('mobile-panel-open');
+                document.body.style.overflow = 'hidden';
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+
+            openLeft?.addEventListener('click', () => openPanel(leftPanel, openLeft));
+            openRight?.addEventListener('click', () => openPanel(rightPanel, openRight));
+            overlay.addEventListener('click', closePanels);
+            document.querySelectorAll('[data-close-menu]').forEach(button => button.addEventListener('click', closePanels));
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closePanels();
+            });
+            document.querySelectorAll('.left-menu-item').forEach(link => link.addEventListener('click', closePanels));
+            window.matchMedia('(min-width: 701px)').addEventListener('change', event => {
+                if (event.matches) closePanels();
+            });
+        })();
+    </script>
 </body>
 </html>
