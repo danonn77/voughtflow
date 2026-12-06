@@ -14,7 +14,7 @@ const WEEKDAYS_FULL = [
 ];
 
 const MAX_DAY_MINUTES = 720;
-const MAX_WEEK_MINUTES = 2400;
+const MAX_WEEK_MINUTES = 12 * 60 * 7;
 
 let currentDate = new Date();
 currentDate.setDate(1);

@@ -1224,7 +1224,7 @@
         </div>
         <div class="right-load-caption">
             <span id="rightWeekLoadDates"></span>
-            <span id="rightWeekLoadTime">0 ч из 40 ч</span>
+            <span id="rightWeekLoadTime">0 ч из 84 ч</span>
         </div>
     </div>
     <section class="right-search" aria-label="Поиск дел">
@@ -1351,7 +1351,7 @@
         ];
 
         const MAX_DAY_MINUTES = 720;
-        const MAX_WEEK_MINUTES = 2400;
+        const MAX_WEEK_MINUTES = 12 * 60 * 7;
 
         let currentDate = new Date();
         currentDate.setDate(1);
@@ -1463,7 +1463,7 @@
             const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
             const dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
             rightWeekLoadDates.textContent = dateLabel.format(weekStart) + ' - ' + dateLabel.format(weekEnd);
-            rightWeekLoadTime.textContent = formatTime(weekMinutes) + ' из 40 ч';
+            rightWeekLoadTime.textContent = formatTime(weekMinutes) + ' из 84 ч';
             rightTasksList.replaceChildren();
 
             if (tasks.length === 0) {
