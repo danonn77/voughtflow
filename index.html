@@ -1178,12 +1178,23 @@
             <div class="right-goals-list" id="goalsList" aria-live="polite"></div>
         </details>
 
+    <details class="right-notes">
+        <summary>Учебные заметки</summary>
+        <form class="right-notes-form" id="studyNoteForm">
+            <input id="studyNoteText" type="text" maxlength="160" placeholder="Напоминание или заметка" aria-label="Текст заметки" required>
+            <input id="studyNoteUrl" type="url" placeholder="Ссылка на лекцию (необязательно)" aria-label="Ссылка на лекцию, необязательно">
+            <button type="submit">Добавить</button>
+        </form>
+        <div class="right-notes-list" id="studyNotesList" aria-live="polite"></div>
+    </details>
+
         <div class="left-menu-date" id="menuDate">-</div>
     </div>
 </aside>
 
 <aside class="right-menu" id="rightMenu" aria-label="Статистика и дела">
     <button class="mobile-menu-close" type="button" data-close-menu aria-label="Закрыть панель">×</button>
+    <div class="right-panel-scroll">
     <div class="right-menu-header">
         <div class="right-menu-label">Сегодня</div>
         <div class="right-menu-date" id="rightTodayDate">-</div>
@@ -1204,49 +1215,39 @@
         </div>
     </div>
 
-    <div class="right-menu-load">
-        <div class="right-load-header">
-            <span>Нагрузка</span>
-            <span id="rightLoadPercent">0%</span>
-        </div>
-        <div class="right-load-track">
-            <div class="right-load-fill" id="rightLoadFill"></div>
-        </div>
+    <div class="right-menu-load right-ring-load">
+        <div class="load-ring" id="rightLoadFill"><strong id="rightLoadPercent">0%</strong></div>
+        <div class="load-ring-caption"><strong>Нагрузка на сегодня</strong>
+            <span id="rightDayLoadTime"></span></div>
     </div>
 
-    <div class="right-menu-load right-menu-week-load">
-        <div class="right-load-header">
-            <span>Нагрузка на неделю</span>
-            <span id="rightWeekLoadPercent">0%</span>
-        </div>
-        <div class="right-load-track">
-            <div class="right-load-fill" id="rightWeekLoadFill"></div>
-        </div>
-        <div class="right-load-caption">
-            <span id="rightWeekLoadDates"></span>
-            <span id="rightWeekLoadTime">0 ч из 84 ч</span>
-        </div>
+    <div class="right-menu-load right-ring-load">
+        <div class="load-ring" id="rightWeekLoadFill"><strong id="rightWeekLoadPercent">0%</strong></div>
+        <div class="load-ring-caption"><strong>Нагрузка на неделю</strong>
+            <span id="rightWeekLoadDates"></span><span id="rightWeekLoadTime"></span></div>
     </div>
+    <div class="right-menu-tasks" id="rightTasksList" aria-label="Дела на сегодня">
+        <div class="right-empty">Пока нет дел на сегодня</div>
+    </div>
+    <section class="right-search opt-panel" aria-labelledby="opt-title">
+        <h2 class="right-search-label" id="opt-title">Оптимизация нагрузки</h2>
+        <div id="opt-period"></div>
+        <div class="opt-balance-label">Равномерность нагрузки</div>
+        <strong id="opt-current">Недостаточно данных</strong>
+        <small id="opt-advice"></small>
+        <button class="day-modal-btn primary" type="button" id="opt-open">Оптимизировать нагрузку</button>
+        <button class="day-modal-btn" type="button" id="opt-undo" hidden>Отменить последнее изменение плана</button>
+        <small id="opt-notice" role="status"></small>
+    </section>
     <section class="right-search" aria-label="Поиск дел">
         <label class="right-search-label" for="taskSearchInput">Найти дело</label>
         <input id="taskSearchInput" class="right-search-input" type="search" placeholder="Например, уроки" autocomplete="off">
         <div id="taskSearchResults" class="right-search-results" aria-live="polite"></div>
     </section>
 
-    <details class="right-notes">
-        <summary>Учебные заметки</summary>
-        <form class="right-notes-form" id="studyNoteForm">
-            <input id="studyNoteText" type="text" maxlength="160" placeholder="Напоминание или заметка" aria-label="Текст заметки" required>
-            <input id="studyNoteUrl" type="url" placeholder="Ссылка на лекцию (необязательно)" aria-label="Ссылка на лекцию, необязательно">
-            <button type="submit">Добавить</button>
-        </form>
-        <div class="right-notes-list" id="studyNotesList" aria-live="polite"></div>
-    </details>
 
-    <div class="right-menu-tasks" id="rightTasksList">
-        <div class="right-empty">Пока нет дел на сегодня</div>
+
     </div>
-
     <section class="quote-card" aria-label="Цитата дня">
         <div class="quote-card-label">Мысль для вдохновения</div>
         <blockquote class="quote-text" id="quoteText" aria-live="polite"></blockquote>
@@ -1334,6 +1335,52 @@
         </div>
     </div>
 
+    <dialog id="opt-dialog" aria-labelledby="opt-heading">
+        <h2 id="opt-heading">Оптимизация нагрузки</h2>
+        <div class="opt-scroll">
+        <form id="opt-form">
+            <label class="opt-mode">Что спланировать?
+                <select id="opt-mode"><option value="calendar">Дела из календаря</option><option value="goal">Занятия для своих дел</option></select>
+            </label>
+            <fieldset id="opt-goal-fields" hidden disabled>
+                <div id="opt-goals"></div>
+                <button type="button" class="day-modal-btn" id="opt-add-goal">+ Добавить дело</button>
+            </fieldset>
+            <template id="opt-goal-template">
+                <fieldset class="opt-goal-item">
+                    <legend>Дело</legend>
+                    <label>Название<input name="title" maxlength="140" placeholder="Например, подготовка к ЕГЭ" required></label>
+                    <div class="opt-fields">
+                        <label>Начало<input name="start" type="date" required></label>
+                        <label>Конец<input name="end" type="date" required></label>
+                        <label>Занятий в неделю<input name="frequency" type="number" min="1" max="7" value="2" required></label>
+                        <label>Минут за занятие<input name="minutes" type="number" min="1" max="1440" required></label>
+                    </div>
+                    <div class="opt-goal-actions"><label><input name="priority" type="checkbox"> Высокий приоритет</label>
+                    <button type="button" class="day-modal-btn remove-goal">Убрать дело</button></div>
+                </fieldset>
+            </template>
+            <fieldset class="opt-fields" id="opt-calendar-fields">
+                <label>Начало периода<input type="date" id="opt-start" required></label>
+                <label>Конец периода<input type="date" id="opt-end" required></label>
+                <label>Доступно в день, мин<input type="number" id="opt-limit" placeholder="Введите минуты" min="1" max="1440" step="1" required></label>
+            </fieldset>
+            <div class="opt-fields">
+                <div><label for="opt-skip">Исключить даты</label><div class="opt-date-add"><input type="date" id="opt-skip"><button type="button" id="opt-add-skip" aria-label="Добавить исключённую дату">+</button></div></div>
+            </div>
+            <div id="opt-skips" aria-label="Исключённые даты"></div>
+            <label><input type="checkbox" id="opt-weekends"> Исключить субботу и воскресенье</label>
+            <label><input type="checkbox" id="opt-split"> Делить задания от 60 минут на части</label>
+            <p id="opt-hint">Выполненные и повторяющиеся дела останутся на своих датах.</p>
+            <button type="submit" class="day-modal-btn" id="opt-calculate">Подобрать расписание</button>
+        </form>
+        <div id="opt-result" aria-live="polite"></div>
+        </div>
+        <div class="opt-actions">
+            <button type="button" class="day-modal-btn" id="opt-cancel">Отмена</button>
+            <button type="button" class="day-modal-btn primary" id="opt-apply" disabled>Применить</button>
+        </div>
+    </dialog>
     <script>
         const MONTHS = [
             'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1381,6 +1428,7 @@
         const rightTotalTime = document.getElementById('rightTotalTime');
         const rightLoadPercent = document.getElementById('rightLoadPercent');
         const rightLoadFill = document.getElementById('rightLoadFill');
+        const rightDayLoadTime = document.getElementById('rightDayLoadTime');
         const rightWeekLoadPercent = document.getElementById('rightWeekLoadPercent');
         const rightWeekLoadFill = document.getElementById('rightWeekLoadFill');
         const rightWeekLoadDates = document.getElementById('rightWeekLoadDates');
@@ -1392,6 +1440,7 @@
 
         let openDay = { year: null, month: null, day: null, dayEl: null, weekRow: null, weekDays: null };
         let currentTasks = [];
+        let completedInEditor = new Set();
         const taskAnimationIds = new WeakMap();
         let nextTaskAnimationId = 1;
 
@@ -1428,6 +1477,7 @@
         }
 
         function renderRightMenu() {
+            window.scheduleVarianceRefresh?.();
             const now = new Date();
             const year = now.getFullYear();
             const month = now.getMonth();
@@ -1444,7 +1494,8 @@
             rightTaskDone.textContent = doneIndexes.length;
             rightTotalTime.textContent = formatTime(totalMinutes);
             rightLoadPercent.textContent = `${percent}%`;
-            rightLoadFill.style.width = `${percent}%`;
+            rightLoadFill.style.setProperty('--load-fill', percent + '%');
+            rightDayLoadTime.textContent = formatTime(totalMinutes) + ' из ' + formatTime(MAX_DAY_MINUTES);
             rightLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
             rightLoadFill.classList.add(getLevel(percent));
 
@@ -1457,7 +1508,7 @@
             }
             const weekPercent = calcPercent(weekMinutes, MAX_WEEK_MINUTES);
             rightWeekLoadPercent.textContent = weekPercent + '%';
-            rightWeekLoadFill.style.width = weekPercent + '%';
+            rightWeekLoadFill.style.setProperty('--load-fill', weekPercent + '%');
             rightWeekLoadFill.classList.remove('level-low', 'level-mid', 'level-high');
             rightWeekLoadFill.classList.add(getLevel(weekPercent));
             const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
@@ -1481,10 +1532,13 @@
                 const checkbox = document.createElement('button');
                 checkbox.type = 'button';
                 checkbox.className = 'right-task-checkbox';
+                checkbox.setAttribute('aria-pressed', String(done));
                 checkbox.setAttribute('aria-label', done ? 'Отметить как невыполненное' : 'Отметить как выполненное');
                 checkbox.addEventListener('click', () => {
                     toggleTaskDone(year, month, day, index);
                     renderRightMenu();
+                    renderCalendar();
+                    if (taskSearchInput.value.trim()) searchSavedTasks(taskSearchInput.value);
                 });
                 const body = document.createElement('div');
                 body.className = 'right-task-body';
@@ -1938,6 +1992,7 @@
                 return parsed.map(task => ({
                     text: String(task.text || ''),
                     minutes: Number(task.minutes) || 0,
+                    deadline: typeof task.deadline === 'string' ? task.deadline : '',
                     priority: Boolean(task.priority),
                     repeatWeekly: Boolean(task.repeatWeekly),
                     repeatId: task.repeatId ? String(task.repeatId) : '',
@@ -1971,7 +2026,7 @@
                     if (done.has(oldIndex)) nextDone.push(nextIndex);
                     nextIndex++;
                 });
-                localStorage.setItem(getDoneStorageKey(parts.year, parts.month, parts.day), JSON.stringify(nextDone));
+                localStorage.setItem('done-' + key.slice(6), JSON.stringify(nextDone));
                 if (kept.length) localStorage.setItem(key, JSON.stringify(kept));
                 else localStorage.removeItem(key);
             });
@@ -1993,25 +2048,14 @@
             });
         }
 
-        function saveDoneIndexesForOrder(previousTasks, nextTasks) {
-            const doneKey = `done-${openDay.year}-${String(openDay.month + 1).padStart(2, '0')}-${String(openDay.day).padStart(2, '0')}`;
-            const oldDone = getDoneIndexes(openDay.year, openDay.month, openDay.day);
-            const nextDone = oldDone
-                .map(oldIndex => nextTasks.indexOf(previousTasks[oldIndex]))
-                .filter(index => index >= 0);
-            localStorage.setItem(doneKey, JSON.stringify(nextDone));
-        }
-
         function reorderTask(fromIndex, toIndex) {
             if (!Number.isInteger(fromIndex) || fromIndex === toIndex || fromIndex < 0 || toIndex < 0 ||
                 fromIndex >= currentTasks.length || toIndex >= currentTasks.length) return;
 
-            const previousTasks = currentTasks.slice();
             const nextTasks = currentTasks.slice();
             const [task] = nextTasks.splice(fromIndex, 1);
             nextTasks.splice(toIndex, 0, task);
             nextTasks.sort((a, b) => Number(Boolean(b.priority)) - Number(Boolean(a.priority)));
-            saveDoneIndexesForOrder(previousTasks, nextTasks);
             currentTasks = nextTasks;
             renderTasks();
             saveAndRefresh();
@@ -2094,11 +2138,12 @@
                 preview.classList.remove('empty-text');
                 let html = '';
                 const shown = tasks.slice(0, 3);
+                const done = getDoneIndexes(year, month, day);
                 shown.forEach((task, i) => {
                     const text = (task.text || 'Без названия').trim();
                     const shortText = text.length > 18 ? text.slice(0, 18) + '…' : text;
                     const timeStr = task.minutes > 0 ? formatTime(task.minutes) : '';
-                    html += `<span class="day-task-preview">${i + 1}. ${escapeHtml(shortText)}`;
+                    html += `<span class="day-task-preview">${done.includes(i) ? '✓' : (i + 1) + '.'} ${escapeHtml(shortText)}`;
                     if (timeStr) html += ` <span class="day-task-time">${timeStr}</span>`;
                     html += `</span>`;
                 });
@@ -2136,6 +2181,7 @@
             dayModalWeekday.textContent = WEEKDAYS_FULL[weekdayIndex];
 
             currentTasks = getTasks(year, month, day).map(t => ({ ...t }));
+            completedInEditor = new Set(getDoneIndexes(year, month, day).map(i => currentTasks[i]).filter(Boolean));
 
             renderTasks();
             updateModalLoad();
@@ -2191,10 +2237,18 @@
                 item.addEventListener('dragend', () => item.classList.remove('is-drop-target'));
                 item.appendChild(dragHandle);
 
-                const num = document.createElement('div');
-                num.className = 'task-number';
-                num.textContent = index + 1;
-                item.appendChild(num);
+                const check = document.createElement('input');
+                check.type = 'checkbox';
+                check.className = 'task-done-check';
+                check.setAttribute('aria-label', 'Дело выполнено: ' + (task.text || 'Без названия'));
+                check.checked = completedInEditor.has(task);
+                check.onchange = () => {
+                    if (!task.text.trim() && !task.minutes) { check.checked = false; textInput.focus(); return; }
+                    if (check.checked) completedInEditor.add(task);
+                    else completedInEditor.delete(task);
+                    saveAndRefresh();
+                };
+                item.appendChild(check);
 
                 const fields = document.createElement('div');
                 fields.className = 'task-fields';
@@ -2265,6 +2319,19 @@
                 minutesInput.addEventListener('input', updateMinutes);
 
                 fields.appendChild(timeRow);
+                const deadlineRow = document.createElement('label');
+                deadlineRow.className = 'task-repeat-row';
+                deadlineRow.textContent = 'Срок сдачи ';
+                const deadlineInput = document.createElement('input');
+                deadlineInput.className = 'task-repeat-select';
+                deadlineInput.type = 'date';
+                deadlineInput.value = task.deadline || '';
+                deadlineInput.addEventListener('change', () => {
+                    task.deadline = deadlineInput.value;
+                    saveAndRefresh();
+                });
+                deadlineRow.append(deadlineInput);
+                fields.appendChild(deadlineRow);
 
                 const repeatRow = document.createElement('label');
                 repeatRow.className = 'task-repeat-row';
@@ -2304,10 +2371,8 @@
                 priorityBtn.title = task.priority ? 'Снять приоритет' : 'Закрепить вверху';
                 priorityBtn.setAttribute('aria-label', priorityBtn.title);
                 priorityBtn.addEventListener('click', () => {
-                    const previousTasks = currentTasks.slice();
                     currentTasks[index].priority = !currentTasks[index].priority;
                     currentTasks.sort((a, b) => Number(Boolean(b.priority)) - Number(Boolean(a.priority)));
-                    saveDoneIndexesForOrder(previousTasks, currentTasks);
                     renderTasks();
                     saveAndRefresh();
                 });
@@ -2376,6 +2441,10 @@
             const previousTasks = getTasks(openDay.year, openDay.month, openDay.day);
             syncRepeatChanges(previousTasks, currentTasks, openDay.year, openDay.month, openDay.day);
             saveTasks(openDay.year, openDay.month, openDay.day, currentTasks);
+            const doneKey = getStorageKey(openDay.year, openDay.month, openDay.day).replace('tasks-', 'done-');
+            const done = currentTasks.filter(t => t.text.trim() || t.minutes > 0)
+                .flatMap((t, i) => completedInEditor.has(t) ? [i] : []);
+            localStorage.setItem(doneKey, JSON.stringify(done));
             refreshDay(openDay.dayEl, openDay.weekRow, openDay.weekDays,
                        openDay.year, openDay.month, openDay.day);
             updateModalLoad();
@@ -2431,6 +2500,7 @@
         }
 
         function renderCalendar() {
+            window.scheduleVarianceRefresh?.();
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
 
@@ -2545,6 +2615,8 @@
         renderUpcomingHolidays();
         renderStudyNotes();
     </script>
+    <script src="optimizer.js"></script>
+    <script src="optimizer-ui.js"></script>
     <script src="theme.js"></script>
     <script>
         (() => {
