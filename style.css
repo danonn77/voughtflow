@@ -429,7 +429,10 @@ body[data-text-size="large"] .theme-control { font-size: 1.02em; }
 }
 .right-goals-form input::placeholder { color: var(--text-faint); }
 .goal-deadline-label { color: var(--text-dim); font-size: 0.7em; }
-.right-goals-form button {
+.entry-toggle + form[hidden] { display: none; }
+.entry-toggle { margin: 0 8px 8px; width: calc(100% - 16px); }
+.entry-toggle[aria-expanded="true"] { background: var(--pink-soft); color: var(--accent); }
+.entry-toggle, .right-goals-form button {
     padding: 8px;
     color: var(--on-accent);
     background: var(--accent);
@@ -973,7 +976,7 @@ body[data-text-size="large"] .theme-control { font-size: 1.02em; }
         position: fixed;
         top: 0;
         bottom: 0;
-        width: min(86vw, 360px);
+        width: min(90vw, 390px);
         max-width: 100%;
         height: 100dvh;
         min-height: 0;

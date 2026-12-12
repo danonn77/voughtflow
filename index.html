@@ -1124,6 +1124,10 @@
             <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4z M8 3v6m8-6v6M4 11h16"/></svg>
             <span class="left-menu-label">Главная</span>
         </a>
+        <a href="analytics.html" class="left-menu-item">
+            <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v17h18M6 15l5-6 4 3 6-8m-5 0h5v5"/></svg>
+            <span class="left-menu-label">Аналитика</span>
+        </a>
         <a href="info-help.html" class="left-menu-item">
             <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14"/></svg>
             <span class="left-menu-label">Инструкция</span>
@@ -1139,32 +1143,34 @@
             <div class="left-holidays-list" id="leftHolidaysList" aria-live="polite"></div>
         </section>
 
-        <details class="right-goals">
+        <details class="right-goals" open>
             <summary>Мои цели</summary>
-            <form class="right-goals-form" id="goalForm">
+            <div class="right-goals-list" id="goalsList" aria-live="polite"></div>
+            <button type="button" class="entry-toggle" aria-controls="goalForm" aria-expanded="false">Добавить цель</button>
+            <form class="right-goals-form" id="goalForm" hidden>
                 <input id="goalText" type="text" maxlength="140" placeholder="Например, сдать ЕГЭ на 70 баллов" aria-label="Текст цели" required>
                 <label class="goal-deadline-label" for="goalDeadline">Срок (необязательно)</label>
                 <input id="goalDeadline" type="date" aria-label="Срок достижения цели, необязательно">
-                <button type="submit">Добавить цель</button>
+                <button type="submit">Сохранить цель</button>
             </form>
-            <div class="right-goals-list" id="goalsList" aria-live="polite"></div>
         </details>
 
-    <details class="right-notes">
+    <details class="right-notes" open>
         <summary>Учебные заметки</summary>
-        <form class="right-notes-form" id="studyNoteForm">
+        <div class="right-notes-list" id="studyNotesList" aria-live="polite"></div>
+        <button type="button" class="entry-toggle" aria-controls="studyNoteForm" aria-expanded="false">Добавить заметку</button>
+        <form class="right-notes-form" id="studyNoteForm" hidden>
             <input id="studyNoteText" type="text" maxlength="160" placeholder="Напоминание или заметка" aria-label="Текст заметки" required>
             <input id="studyNoteUrl" type="url" placeholder="Ссылка на лекцию (необязательно)" aria-label="Ссылка на лекцию, необязательно">
-            <button type="submit">Добавить</button>
+            <button type="submit">Сохранить заметку</button>
         </form>
-        <div class="right-notes-list" id="studyNotesList" aria-live="polite"></div>
     </details>
 
         <div class="left-menu-date" id="menuDate">-</div>
     </div>
 </aside>
 
-<aside class="right-menu" id="rightMenu" aria-label="Статистика и дела">
+<aside class="right-menu" id="rightMenu" aria-label="Статистика и нагрузка">
     <button class="mobile-menu-close" type="button" data-close-menu aria-label="Закрыть панель">×</button>
     <div class="right-panel-scroll">
     <div class="right-menu-header">
@@ -1197,9 +1203,6 @@
         <div class="load-ring" id="rightWeekLoadFill"><strong id="rightWeekLoadPercent">0%</strong></div>
         <div class="load-ring-caption"><strong>Нагрузка на неделю</strong>
             <span id="rightWeekLoadDates"></span><span id="rightWeekLoadTime"></span></div>
-    </div>
-    <div class="right-menu-tasks" id="rightTasksList" aria-label="Дела на сегодня">
-        <div class="right-empty">На сегодня дел пока нет</div>
     </div>
     <section class="right-search opt-panel" aria-labelledby="opt-title">
         <h2 class="right-search-label" id="opt-title">Как распределить нагрузку</h2>
@@ -1238,6 +1241,7 @@
 
     <div class="container">
         <div class="header">
+            <button type="button" class="today-btn" id="quickAdd" aria-haspopup="dialog">Добавить</button>
             <button class="today-btn" id="todayBtn">Сегодня</button>
             <button class="nav-btn" id="prevBtn" title="Предыдущий месяц">‹</button>
             <div class="title-block">
@@ -1268,6 +1272,29 @@
             <div class="legend-item"><span class="legend-dot high"></span> Загружено (от 67 до 100%)</div>
         </div>
 
+        <div class="summary-row">
+        <section class="week-summary" aria-label="Нагрузка за неделю">
+            <div class="summary-heading">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 16h14M4 13V9m5 4V5m5 8V2"/>
+                </svg>
+                <strong>Статистика недели</strong>
+            </div>
+            <div class="summary-total"><strong id="summaryTotal"></strong><span id="summaryChange"></span></div>
+            <span id="summaryDates"></span>
+            <div id="summaryBars"></div>
+        </section>
+        <section class="week-summary" aria-labelledby="upcomingTitle">
+            <div class="summary-heading">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="2" y="2" width="14" height="14" rx="4"/>
+                    <path d="m5 9 3 3 5-6"/>
+                </svg>
+                <strong id="upcomingTitle">Ближайшие дела</strong>
+            </div>
+            <div id="upcomingTasks"></div>
+        </section>
+        </div>
         <p class="footer">Нагрузка зависит от того, сколько времени занимают все дела за день.</p>
     </div>
 
@@ -1307,6 +1334,20 @@
             </div>
         </div>
     </div>
+
+    <dialog id="quickDialog" aria-labelledby="quickHeading">
+        <form id="quickForm">
+            <h2 id="quickHeading">Цель на день</h2>
+            <label>Дата<input type="date" name="date" min="1000-01-01" max="9999-12-31" required></label>
+            <label>Название<input type="text" name="title" maxlength="140" placeholder="Например, решить пять задач" required autofocus></label>
+            <div id="quickFields"></div>
+            <p id="quickHint">Цель появится в «Моих целях» со сроком на выбранную дату.</p>
+            <div class="day-modal-footer">
+                <button type="button" class="day-modal-btn" id="quickCancel">Отмена</button>
+                <button type="submit" class="day-modal-btn primary">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog id="opt-dialog" aria-labelledby="opt-heading">
         <h2 id="opt-heading">Как распределить нагрузку</h2>
@@ -1354,6 +1395,8 @@
             <button type="button" class="day-modal-btn primary" id="opt-apply" disabled>Применить</button>
         </div>
     </dialog>
+    <script src="calendar-data.js"></script>
+    <script src="categories.js"></script>
     <script>
         const MONTHS = [
             'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1370,7 +1413,6 @@
             'Пятница', 'Суббота', 'Воскресенье'
         ];
 
-        const MAX_DAY_MINUTES = 720;
         const MAX_WEEK_MINUTES = 12 * 60 * 7;
 
         let currentDate = new Date();
@@ -1406,7 +1448,6 @@
         const rightWeekLoadFill = document.getElementById('rightWeekLoadFill');
         const rightWeekLoadDates = document.getElementById('rightWeekLoadDates');
         const rightWeekLoadTime = document.getElementById('rightWeekLoadTime');
-        const rightTasksList = document.getElementById('rightTasksList');
         const taskSearchInput = document.getElementById('taskSearchInput');
         const taskSearchResults = document.getElementById('taskSearchResults');
         const leftHolidaysList = document.getElementById('leftHolidaysList');
@@ -1422,26 +1463,15 @@
             return taskAnimationIds.get(task);
         }
 
-        function getStorageKey(year, month, day) {
-            const m = String(month + 1).padStart(2, '0');
-            const d = String(day).padStart(2, '0');
-            return `tasks-${year}-${m}-${d}`;
-        }
 
-        function getDoneIndexes(year, month, day) {
-            const monthPart = String(month + 1).padStart(2, '0');
-            const dayPart = String(day).padStart(2, '0');
-            try {
-                const indexes = JSON.parse(localStorage.getItem(`done-${year}-${monthPart}-${dayPart}`) || '[]');
-                return Array.isArray(indexes) ? indexes : [];
-            } catch {
-                return [];
-            }
-        }
 
         function toggleTaskDone(year, month, day, index) {
             const indexes = getDoneIndexes(year, month, day);
             const position = indexes.indexOf(index);
+            // Сохраняем отмеченный повтор, чтобы он остался в истории после смены дня.
+            if (position === -1 && index >= parseStoredTasks(localStorage.getItem(getStorageKey(year, month, day))).length) {
+                saveTasks(year, month, day, getTasks(year, month, day));
+            }
             if (position === -1) indexes.push(index);
             else indexes.splice(position, 1);
             const monthPart = String(month + 1).padStart(2, '0');
@@ -1452,6 +1482,7 @@
         function renderRightMenu() {
             window.scheduleVarianceRefresh?.();
             const now = new Date();
+            renderUpcomingTasks(now);
             const year = now.getFullYear();
             const month = now.getMonth();
             const day = now.getDate();
@@ -1488,29 +1519,45 @@
             const dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
             rightWeekLoadDates.textContent = dateLabel.format(weekStart) + ' - ' + dateLabel.format(weekEnd);
             rightWeekLoadTime.textContent = formatTime(weekMinutes) + ' из 84 ч';
-            rightTasksList.replaceChildren();
+        }
 
-            if (tasks.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'right-empty';
-                empty.textContent = 'На сегодня дел пока нет';
-                rightTasksList.appendChild(empty);
-                return;
+        function renderUpcomingTasks(now) {
+            const list = document.getElementById('upcomingTasks');
+            list.replaceChildren();
+            for (let offset = 0; offset < 7; offset++) {
+                const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+                const year = date.getFullYear(), month = date.getMonth(), day = date.getDate();
+                const label = offset === 0 ? 'Сегодня' : offset === 1 ? 'Завтра'
+                    : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+                const done = getDoneIndexes(year, month, day);
+                const rows = getTasks(year, month, day).map((task, index) => ({
+                    task, index, time: task.timeMode === 'interval' ? task.startTime : '24:00'
+                }));
+                rows.sort((a, b) => a.time.localeCompare(b.time));
+                for (const { task, index } of rows) {
+                    list.append(createTaskRow(task, index, year, month, day, done.includes(index), label));
+                }
             }
+            if (!list.childElementCount) list.textContent = 'На ближайшие 7 дней дел нет';
+        }
 
-            tasks.forEach((task, index) => {
-                const done = doneIndexes.includes(index);
+        function createTaskRow(task, index, year, month, day, done, dateLabel = '') {
                 const item = document.createElement('div');
                 item.className = `right-task${done ? ' done' : ''}`;
                 const checkbox = document.createElement('button');
                 checkbox.type = 'button';
                 checkbox.className = 'right-task-checkbox';
                 checkbox.setAttribute('aria-pressed', String(done));
-                checkbox.setAttribute('aria-label', done ? 'Отметить как невыполненное' : 'Отметить как выполненное');
+                checkbox.setAttribute('aria-label', [task.text || 'Без названия', dateLabel, 'Выполнено'].filter(Boolean).join(', '));
                 checkbox.addEventListener('click', () => {
+                    const list = item.parentElement;
+                    const scroll = list.scrollTop;
+                    const row = Array.from(list.children).indexOf(item);
                     toggleTaskDone(year, month, day, index);
                     renderRightMenu();
                     renderCalendar();
+                    list.scrollTop = scroll;
+                    list.children[row]?.querySelector('button')?.focus({ preventScroll: true });
                     if (taskSearchInput.value.trim()) searchSavedTasks(taskSearchInput.value);
                 });
                 const body = document.createElement('div');
@@ -1519,15 +1566,16 @@
                 title.className = 'right-task-title';
                 title.textContent = task.text || 'Без названия';
                 body.appendChild(title);
-                if (task.minutes > 0) {
+                if (dateLabel || task.minutes > 0) {
                     const time = document.createElement('div');
                     time.className = 'right-task-time';
-                    time.textContent = formatTime(task.minutes);
+                    const duration = dateLabel && task.timeMode === 'interval'
+                        ? task.startTime + '–' + task.endTime : task.minutes > 0 && formatTime(task.minutes);
+                    time.textContent = [dateLabel, duration].filter(Boolean).join(' · ');
                     body.appendChild(time);
                 }
                 item.append(checkbox, body);
-                rightTasksList.appendChild(item);
-            });
+                return item;
         }
 
         function searchSavedTasks(query) {
@@ -1644,6 +1692,23 @@
                 leftHolidaysList.appendChild(item);
             }
         }
+
+        document.querySelectorAll('.entry-toggle').forEach(button => {
+            const form = document.getElementById(button.getAttribute('aria-controls'));
+            const label = button.textContent;
+            function setExpanded(expanded) {
+                form.hidden = !expanded;
+                button.setAttribute('aria-expanded', String(expanded));
+                button.textContent = expanded ? 'Отмена' : label;
+                if (expanded) form.querySelector('input').focus();
+                else button.focus();
+            }
+            button.addEventListener('click', () => {
+                if (form.hidden) setExpanded(true);
+                else form.reset();
+            });
+            form.addEventListener('reset', () => setExpanded(false));
+        });
 
         const studyNoteForm = document.getElementById('studyNoteForm');
         const studyNoteText = document.getElementById('studyNoteText');
@@ -1796,16 +1861,7 @@
         const goalText = document.getElementById('goalText');
         const goalDeadline = document.getElementById('goalDeadline');
         const goalsList = document.getElementById('goalsList');
-        const GOALS_KEY = 'voughtflow-goals';
 
-        function getGoals() {
-            try {
-                const goals = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]');
-                return Array.isArray(goals) ? goals : [];
-            } catch {
-                return [];
-            }
-        }
 
         function renderGoals() {
             const goals = getGoals();
@@ -1866,12 +1922,18 @@
             event.preventDefault();
             const text = goalText.value.trim();
             if (!text) return;
-            const goals = getGoals();
-            goals.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, text, deadline: goalDeadline.value, done: false });
-            localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
+            addGoal(text, goalDeadline.value);
             goalForm.reset();
-            renderGoals();
         });
+
+        function addGoal(text, deadline) {
+            const goals = getGoals();
+            const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            goals.unshift({ id, text, deadline, done: false });
+            localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
+            renderGoals();
+            return id;
+        }
         renderGoals();
 
         function saveTasks(year, month, day, tasks) {
@@ -1884,16 +1946,7 @@
             }
         }
 
-        const REPEAT_SKIPS_KEY = 'voughtflow-repeat-skips';
 
-        function getRepeatSkips() {
-            try {
-                const skips = JSON.parse(localStorage.getItem(REPEAT_SKIPS_KEY) || '{}');
-                return skips && typeof skips === 'object' && !Array.isArray(skips) ? skips : {};
-            } catch {
-                return {};
-            }
-        }
 
         function storeRepeatSkip(repeatId, dateKey) {
             const skips = getRepeatSkips();
@@ -1909,73 +1962,8 @@
             localStorage.setItem(REPEAT_SKIPS_KEY, JSON.stringify(skips));
         }
 
-        function parseDateKey(key) {
-            const match = key.match(/^tasks-(\d{4})-(\d{2})-(\d{2})$/);
-            if (!match) return null;
-            return { year: Number(match[1]), month: Number(match[2]) - 1, day: Number(match[3]) };
-        }
 
-        function getTasks(year, month, day) {
-            const targetKey = getStorageKey(year, month, day);
-            const targetDate = new Date(year, month, day);
-            targetDate.setHours(0, 0, 0, 0);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const targetTasks = parseStoredTasks(localStorage.getItem(targetKey));
-            if (targetDate < today) return targetTasks;
 
-            const existingOccurrences = new Set(targetTasks.map(task => task.repeatOccurrenceId).filter(Boolean));
-            const skips = getRepeatSkips();
-            const targetDateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-            for (let index = 0; index < localStorage.length; index++) {
-                const sourceKey = localStorage.key(index);
-                if (!sourceKey || sourceKey === targetKey) continue;
-                const sourceDateParts = parseDateKey(sourceKey);
-                if (!sourceDateParts) continue;
-                const sourceDate = new Date(sourceDateParts.year, sourceDateParts.month, sourceDateParts.day);
-                sourceDate.setHours(0, 0, 0, 0);
-                if (sourceDate >= targetDate || sourceDate.getDay() !== targetDate.getDay()) continue;
-
-                parseStoredTasks(localStorage.getItem(sourceKey)).forEach(sourceTask => {
-                    const repeatId = sourceTask.repeatId;
-                    if (!sourceTask.repeatWeekly || !repeatId || existingOccurrences.has(repeatId)) return;
-                    if ((Array.isArray(skips[repeatId]) && skips[repeatId].includes(targetDateKey))) return;
-                    targetTasks.push({
-                        text: sourceTask.text,
-                        minutes: sourceTask.minutes,
-                        priority: sourceTask.priority,
-                        repeatWeekly: false,
-                        repeatId: '',
-                        repeatOccurrenceId: repeatId,
-                        repeatOccurrence: true
-                    });
-                    existingOccurrences.add(repeatId);
-                });
-            }
-
-            return targetTasks;
-        }
-
-        function parseStoredTasks(raw) {
-            if (!raw) return [];
-            try {
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                return parsed.map(task => ({
-                    text: String(task.text || ''),
-                    minutes: Number(task.minutes) || 0,
-                    deadline: typeof task.deadline === 'string' ? task.deadline : '',
-                    priority: Boolean(task.priority),
-                    repeatWeekly: Boolean(task.repeatWeekly),
-                    repeatId: task.repeatId ? String(task.repeatId) : '',
-                    repeatOccurrenceId: task.repeatOccurrenceId ? String(task.repeatOccurrenceId) : '',
-                    repeatOccurrence: Boolean(task.repeatOccurrence)
-                }));
-            } catch {
-                return [{ text: String(raw), minutes: 0, priority: false, repeatWeekly: false, repeatId: '', repeatOccurrenceId: '', repeatOccurrence: false }];
-            }
-        }
 
         function removeFutureOccurrences(repeatId, sourceDate) {
             const today = new Date();
@@ -2041,9 +2029,6 @@
                    now.getDate() === day;
         }
 
-        function getDayMinutes(tasks) {
-            return tasks.reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
-        }
 
         function calcPercent(minutes, max) {
             let p = Math.round((minutes / max) * 100);
@@ -2112,11 +2097,17 @@
                 let html = '';
                 const shown = tasks.slice(0, 3);
                 const done = getDoneIndexes(year, month, day);
+                const categories = getCategories();
                 shown.forEach((task, i) => {
                     const text = (task.text || 'Без названия').trim();
                     const shortText = text.length > 18 ? text.slice(0, 18) + '…' : text;
-                    const timeStr = task.minutes > 0 ? formatTime(task.minutes) : '';
-                    html += `<span class="day-task-preview">${done.includes(i) ? '✓' : (i + 1) + '.'} ${escapeHtml(shortText)}`;
+                    const timeStr = task.minutes > 0 && task.timeMode === 'interval'
+                        ? task.startTime + '–' + task.endTime
+                        : task.minutes > 0 ? formatTime(task.minutes) : '';
+                    const category = categories.find(c => c.id === task.categoryId);
+                    const color = category ? ` style="background-color:${category.color}"` : '';
+                    const marker = done.includes(i) ? '✓' : `<i class="day-task-dot" aria-hidden="true"${color}></i>`;
+                    html += `<span class="day-task-preview">${marker} ${escapeHtml(shortText)}`;
                     if (timeStr) html += ` <span class="day-task-time">${timeStr}</span>`;
                     html += `</span>`;
                 });
@@ -2144,6 +2135,7 @@
         }
 
         function openDayModal(year, month, day, dayEl, weekRow, weekDays) {
+            renderWeekSummary(new Date(year, month, day));
             openDay = { year, month, day, dayEl, weekRow, weekDays };
 
             const dateObj = new Date(year, month, day);
@@ -2160,6 +2152,78 @@
             updateModalLoad();
 
             dayModal.classList.add('active');
+        }
+
+
+        function intervalMinutes(start, end) {
+            if (!validClock(start) || !validClock(end)) return 0;
+            const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+            return Math.max(0, minutes(end) - minutes(start));
+        }
+
+        function createTimeEditor(task, onChange = saveAndRefresh) {
+            const row = document.createElement('div');
+            row.className = 'task-time-row';
+            row.innerHTML = `
+                <span class="task-time-label">Время:</span>
+                <div class="time-switch" role="group" aria-label="Как задать время">
+                    <button type="button" data-mode="interval">Интервал</button>
+                    <button type="button" data-mode="duration">Длительность</button>
+                </div>
+                <div class="time-values">
+                    <input type="time" aria-label="Начало"> – <input type="time" aria-label="Окончание">
+                </div>
+                <div class="time-values">
+                    <input class="task-time-input" type="number" min="0" max="24" placeholder="0" aria-label="Часы"> ч
+                    <input class="task-time-input" type="number" min="0" max="59" placeholder="0" aria-label="Минуты"> мин
+                </div>
+                <span class="task-time-hours" aria-live="polite"></span>`;
+            const [start, end, hours, minutes] = row.querySelectorAll('input');
+            const [range, duration] = row.querySelectorAll('.time-values');
+            const buttons = row.querySelectorAll('button');
+            const badge = row.querySelector('.task-time-hours');
+            start.value = task.startTime || '';
+            end.value = task.endTime || '';
+            hours.value = task.minutes ? Math.floor(task.minutes / 60) : '';
+            minutes.value = task.minutes ? task.minutes % 60 : '';
+
+            function update() {
+                const timed = task.timeMode === 'interval';
+                range.hidden = !timed;
+                duration.hidden = timed;
+                buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === task.timeMode));
+                if (timed) {
+                    task.startTime = start.value;
+                    task.endTime = end.value;
+                    task.minutes = intervalMinutes(start.value, end.value);
+                    if (task.minutes) {
+                        hours.value = Math.floor(task.minutes / 60);
+                        minutes.value = task.minutes % 60;
+                    }
+                } else {
+                    minutes.max = hours.valueAsNumber >= 24 ? 0 : 59;
+                    for (const input of [hours, minutes]) {
+                        if (input.value) input.value = Math.max(0, Math.min(Number(input.max), Math.floor(input.valueAsNumber)));
+                    }
+                    task.minutes = Number(hours.value) * 60 + Number(minutes.value);
+                }
+                const invalid = timed && start.value && end.value && !task.minutes;
+                end.setAttribute('aria-invalid', Boolean(invalid));
+                badge.textContent = invalid ? 'Окончание должно быть позже начала'
+                    : task.minutes ? formatTime(task.minutes) : timed ? 'Укажите начало и конец' : '';
+            }
+            task.timeMode ||= 'duration';
+            buttons.forEach(button => button.addEventListener('click', () => {
+                task.timeMode = button.dataset.mode;
+                update();
+                onChange();
+            }));
+            row.addEventListener('input', () => {
+                update();
+                onChange();
+            });
+            update();
+            return row;
         }
 
         function renderTasks() {
@@ -2237,75 +2301,8 @@
                 });
                 fields.appendChild(textInput);
 
-                const timeRow = document.createElement('div');
-                timeRow.className = 'task-time-row';
-
-                const timeLabel = document.createElement('span');
-                timeLabel.className = 'task-time-label';
-                timeLabel.textContent = 'Время:';
-                timeRow.appendChild(timeLabel);
-
-                const hoursInput = document.createElement('input');
-                hoursInput.type = 'number';
-                hoursInput.min = 0;
-                hoursInput.max = 24;
-                hoursInput.className = 'task-time-input';
-                hoursInput.placeholder = '0';
-                hoursInput.value = task.minutes ? Math.floor(task.minutes / 60) : '';
-                timeRow.appendChild(hoursInput);
-
-                const hLabel = document.createElement('span');
-                hLabel.className = 'task-time-unit';
-                hLabel.textContent = 'ч';
-                timeRow.appendChild(hLabel);
-
-                const minutesInput = document.createElement('input');
-                minutesInput.type = 'number';
-                minutesInput.min = 0;
-                minutesInput.max = 59;
-                minutesInput.step = 5;
-                minutesInput.className = 'task-time-input';
-                minutesInput.placeholder = '0';
-                minutesInput.value = task.minutes ? (task.minutes % 60) : '';
-                timeRow.appendChild(minutesInput);
-
-                const mLabel = document.createElement('span');
-                mLabel.className = 'task-time-unit';
-                mLabel.textContent = 'мин';
-                timeRow.appendChild(mLabel);
-
-                const hoursBadge = document.createElement('span');
-                hoursBadge.className = 'task-time-hours';
-                hoursBadge.textContent = task.minutes > 0 ? formatTime(task.minutes) : '-';
-                timeRow.appendChild(hoursBadge);
-
-                function updateMinutes() {
-                    const h = Math.max(0, Math.min(24, parseInt(hoursInput.value) || 0));
-                    const m = Math.max(0, Math.min(59, parseInt(minutesInput.value) || 0));
-                    const total = h * 60 + m;
-                    currentTasks[index].minutes = total;
-                    hoursBadge.textContent = total > 0 ? formatTime(total) : '-';
-                    saveAndRefresh();
-                }
-
-                hoursInput.addEventListener('input', updateMinutes);
-                minutesInput.addEventListener('input', updateMinutes);
-
-                fields.appendChild(timeRow);
-                const deadlineRow = document.createElement('label');
-                deadlineRow.className = 'task-repeat-row';
-                deadlineRow.textContent = 'Срок сдачи ';
-                const deadlineInput = document.createElement('input');
-                deadlineInput.className = 'task-repeat-select';
-                deadlineInput.type = 'date';
-                deadlineInput.value = task.deadline || '';
-                deadlineInput.addEventListener('change', () => {
-                    task.deadline = deadlineInput.value;
-                    saveAndRefresh();
-                });
-                deadlineRow.append(deadlineInput);
-                fields.appendChild(deadlineRow);
-
+                fields.appendChild(createTimeEditor(task));
+                fields.append(taskLinks(task, saveAndRefresh));
                 const repeatRow = document.createElement('label');
                 repeatRow.className = 'task-repeat-row';
                 const repeatLabel = document.createElement('span');
@@ -2420,6 +2417,7 @@
             localStorage.setItem(doneKey, JSON.stringify(done));
             refreshDay(openDay.dayEl, openDay.weekRow, openDay.weekDays,
                        openDay.year, openDay.month, openDay.day);
+            renderWeekSummary();
             updateModalLoad();
             renderRightMenu();
             if (taskSearchInput.value.trim()) searchSavedTasks(taskSearchInput.value);
@@ -2472,12 +2470,53 @@
             renderCalendar();
         }
 
+        let summaryDate = new Date();
+        function renderWeekSummary(date = summaryDate) {
+            summaryDate = date;
+            const monday = date.getDate() - (date.getDay() + 6) % 7;
+            const days = Array.from({length: 7}, (_, i) =>
+                new Date(date.getFullYear(), date.getMonth(), monday + i));
+            const label = d => d.toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'});
+            document.getElementById('summaryDates').textContent = label(days[0]) + ' – ' + label(days[6]);
+            const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            const loads = offset => days.map(d => {
+                const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset);
+                return getDayMinutes(getTasks(day.getFullYear(), day.getMonth(), day.getDate()));
+            });
+            const sum = values => values.reduce((a, b) => a + b, 0);
+            const daily = loads(0);
+            const peak = Math.max(1, ...daily);
+            const total = sum(daily);
+            const previous = sum(loads(-7));
+            document.getElementById('summaryTotal').textContent = formatTime(total);
+            const change = document.getElementById('summaryChange');
+            const delta = previous ? Math.round((total - previous) * 100 / previous) : 0;
+            change.hidden = !previous;
+            change.textContent = (delta > 0 ? '+' : '') + delta + '%';
+            change.title = 'Прошлая неделя · ' + formatTime(previous);
+            document.getElementById('summaryBars').replaceChildren(...days.map((d, i) => {
+                const minutes = daily[i];
+                const duration = minutes ? Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0') : '—';
+                const column = document.createElement('div');
+                column.title = label(d) + ' · ' + formatTime(minutes);
+                column.innerHTML = `<div class="summary-track"><div style="height:${100 * minutes / peak}%"></div></div>
+                    <span>${names[i]}</span><b>${duration}</b>`;
+                return column;
+            }));
+        }
+
         function renderCalendar() {
             window.scheduleVarianceRefresh?.();
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
 
             monthTitleEl.textContent = `${MONTHS[month]} ${year}`;
+            if (summaryDate.getFullYear() !== year || summaryDate.getMonth() !== month) {
+                const now = new Date();
+                summaryDate = now.getFullYear() === year && now.getMonth() === month
+                    ? now : new Date(year, month, 1);
+            }
+            renderWeekSummary();
             calendarWeeksEl.innerHTML = '';
 
             const firstDay = new Date(year, month, 1);
@@ -2576,6 +2615,56 @@
             currentDate.setMonth(currentDate.getMonth() + 1);
             renderCalendar();
         });
+
+        const quickDialog = document.getElementById('quickDialog');
+        const quickForm = document.getElementById('quickForm');
+        const quickTitle = quickForm.elements.namedItem('title');
+        const quickDate = quickForm.elements.namedItem('date');
+        const quickFields = document.getElementById('quickFields');
+        const quickHint = document.getElementById('quickHint');
+        let draft;
+
+        document.getElementById('quickAdd').onclick = () => {
+            quickForm.reset();
+            quickTitle.setCustomValidity('');
+            quickDate.value = localStudyDate();
+            draft = { text: '', minutes: 0 };
+            const links = taskLinks(draft, () => {});
+            const goal = links.querySelector('[name="goalId"]');
+            goal.prepend(new Option('Новая цель', 'new'));
+            goal.value = 'new';
+            quickHint.hidden = false;
+            goal.addEventListener('change', () => { quickHint.hidden = goal.value !== 'new'; });
+            const time = createTimeEditor(draft, () => {
+                const end = time.querySelectorAll('input[type="time"]')[1];
+                end.setCustomValidity(draft.timeMode === 'interval' && !draft.minutes
+                    ? 'Укажите начало и более позднее окончание занятия.' : '');
+            });
+            quickFields.replaceChildren(time, links);
+            quickDialog.showModal();
+        };
+        document.getElementById('quickCancel').onclick = () => quickDialog.close();
+        quickTitle.oninput = () => quickTitle.setCustomValidity('');
+        quickForm.onsubmit = event => {
+            event.preventDefault();
+            draft.text = quickTitle.value.trim();
+            if (!draft.text) {
+                quickTitle.setCustomValidity('Введите название.');
+                quickTitle.reportValidity();
+                return;
+            }
+            const { year, month, day } = parseDateKey('tasks-' + quickDate.value);
+            const tasks = getTasks(year, month, day);
+            const selectedGoal = quickForm.elements.namedItem('goalId').value;
+            draft.goalId = selectedGoal === 'new' ? addGoal(draft.text, quickDate.value) : selectedGoal;
+            saveTasks(year, month, day, [...tasks, draft]);
+            quickDialog.close();
+            currentDate = new Date(year, month, 1);
+            summaryDate = new Date(year, month, day);
+            renderCalendar();
+            renderRightMenu();
+            if (taskSearchInput.value.trim()) searchSavedTasks(taskSearchInput.value);
+        };
 
         todayBtn.addEventListener('click', () => {
             const now = new Date();

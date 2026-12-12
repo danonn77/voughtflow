@@ -22,7 +22,7 @@ function loadBalance(loads) {
 }
 
 function movableStudyTask(task, done) {
-    return !done && !task.repeatWeekly && !task.repeatOccurrenceId;
+    return !done && task.timeMode !== 'interval' && !task.repeatWeekly && !task.repeatOccurrenceId;
 }
 
 // Для каждого дела выбираем разные дни внутри календарной недели.

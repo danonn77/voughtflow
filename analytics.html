@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Аналитика · VoughtFlow</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="planner.css">
+    <link rel="stylesheet" href="analytics.css">
+</head>
+<body class="analytics">
+<main class="container">
+    <div class="mobile-page-toolbar">
+        <a class="back-btn" href="index.html" aria-label="Назад к календарю">
+            <img src="logo-voughtflow.svg" alt="" width="31" height="31"> VoughtFlow
+            <span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                К календарю
+            </span>
+        </a>
+    </div>
+    <header class="intro">
+        <h1>Аналитика</h1>
+        <div class="segments" id="period" role="group" aria-label="Период">
+            <button data-type="week" aria-pressed="true">Неделя</button>
+            <button data-type="month">Месяц</button>
+            <button data-type="quarter">Квартал</button>
+            <button data-type="year">Год</button>
+            <button data-type="custom">Произвольный период</button>
+        </div>
+    </header>
+    <div class="range">
+        <button id="prev" aria-label="Предыдущий период">‹</button>
+        <strong id="dates"></strong>
+        <button id="next" aria-label="Следующий период">›</button>
+        <button id="today">Сегодня</button>
+        <div id="custom" hidden>
+            <label>С <input type="date" id="start" min="1000-01-01" max="9999-12-31" required></label>
+            <label>по <input type="date" id="end" min="1000-01-01" max="9999-12-31" required></label>
+        </div>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="report">
+        <div id="metrics"></div>
+        <p id="comparison"></p>
+        <div class="panels">
+            <section class="panel">
+                <div class="heading"><h2>Учебное время</h2>
+                    <div class="segments" id="mode" role="group" aria-label="Показать время">
+                        <button data-type="plan" aria-pressed="true">План</button>
+                        <button data-type="spent">Выполнено</button>
+                    </div>
+                </div>
+                <div id="bars"></div>
+            </section>
+            <section class="panel">
+                <div class="heading"><h2>По предметам</h2><button id="categories">Категории</button></div>
+                <div id="subjects"></div>
+            </section>
+            <section class="panel">
+                <h2>Динамика нагрузки</h2>
+                <div id="trend"></div>
+            </section>
+            <section class="panel">
+                <h2>Учебные цели</h2>
+                <div id="goals"></div>
+            </section>
+            <section class="panel wide">
+                <div class="heading"><h2>Карта активности</h2><span id="heatTotal"></span></div>
+                <div id="heat"></div>
+            </section>
+            <section class="panel">
+                <h2>Равномерность нагрузки</h2>
+                <div id="balance"></div>
+                <p id="optimization"></p>
+            </section>
+            <section class="panel advice">
+                <h2>Рекомендации</h2>
+                <div id="tips"></div>
+            </section>
+        </div>
+    </div>
+    <footer>Выполненное время — плановая длительность отмеченных дел в датах календаря. Фактическое время работы не измеряется.</footer>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+<script src="theme.js"></script>
+<script src="calendar-data.js"></script>
+<script src="categories.js"></script>
+<script src="optimizer.js"></script>
+<script src="statistics.js"></script>
+<script src="analytics.js"></script>
+</body>
+</html>

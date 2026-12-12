@@ -114,6 +114,7 @@
     function addGoal() {
         const row = el('goal-template').content.firstElementChild.cloneNode(true);
         const input = name => row.querySelector('[name="' + name + '"]');
+        row.querySelector('.opt-goal-actions').before(taskLinks({}, invalidate));
         input('start').min = localStudyDate();
         input('start').value = el('start').value;
         input('end').min = input('start').value;
@@ -140,7 +141,8 @@
                 weeks.get(week).push(day.date);
             }
             if (!weeks.size) throw new Error('Для дела «' + title + '» нет доступных дней.');
-            const task = { text: title, minutes: Number(field('minutes').value), priority: field('priority').checked, deadline: end };
+            const task = { text: title, minutes: Number(field('minutes').value), priority: field('priority').checked,
+                deadline: end, categoryId: field('categoryId').value, goalId: field('goalId').value };
             return { task, start, end, weeks, frequency: Number(field('frequency').value) };
         });
         const options = goalSchedules(goals);
@@ -269,6 +271,9 @@
             }
             if (settings.start < localStudyDate()) throw new Error('Период должен начинаться сегодня или позже.');
             const days = readDays(settings);
+            localStorage.setItem('voughtflow-load-settings', JSON.stringify({
+                ...settings, limit: Number(el('limit').value)
+            }));
             selected = settings;
             refresh();
             if (!hasMovableTasks(days)) { result.textContent = 'В этом периоде нет дел, которые можно перенести.'; return; }
@@ -378,8 +383,9 @@
         forward.onclick = () => { week++; drawWeek(); };
         drawWeek();
     }
-    function goalChanges(option) {
-        const changes = [];
+    function goalChanges(option, settings) {
+        const key = 'voughtflow-goal-rest';
+        const changes = [{ key, old: localStorage.getItem(key), next: JSON.stringify(settings) }];
         option.byDay.forEach((tasks, date) => {
             const key = 'tasks-' + date, old = localStorage.getItem(key);
             const stored = parseStoredTasks(old);
@@ -448,7 +454,7 @@
                 const { days, plan, settings, option } = preview;
                 if (settings.start < localStudyDate() || (!option && JSON.stringify(days) !== JSON.stringify(readDays(settings))))
                     throw new Error('Календарь изменился. Повторите расчёт.');
-                commit(option ? goalChanges(option) : changesFor(days, plan), false);
+                commit(option ? goalChanges(option, settings) : changesFor(days, plan), false);
                 invalidate();
                 dialog.close();
                 updateView();

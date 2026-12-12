@@ -1,5 +1,19 @@
 ﻿*, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
+body { cursor: default; caret-color: transparent; }
+:where(a[href], button, summary, select, [role="button"], input[type="checkbox"], input[type="radio"]) {
+    cursor: pointer;
+}
+:where(button, summary, [role="button"], .day, .weekdays, .week-summary, .load-bar) {
+    user-select: none;
+}
+:where(input, textarea, [contenteditable="true"]) {
+    caret-color: auto;
+    user-select: text;
+}
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], textarea, [contenteditable="true"]) {
+    cursor: text;
+}
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
