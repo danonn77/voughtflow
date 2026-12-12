@@ -6,13 +6,7 @@
     <title>Календарь планов</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        @font-face {
-            font-family: 'A Dream De La Danno';
-            src: url('fonts/ADreamDeLaDanno.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
+
 
         * {
             margin: 0;
@@ -20,26 +14,9 @@
             box-sizing: border-box;
         }
 
-        :root {
-            --card: #ffffff;
-            --border: #e8d0d9;
-            --text: #2d1520;
-            --text-dim: #8a5a6a;
-            --text-faint: #bda0aa;
-            --accent: #b83a6b;
-            --accent-2: #d44d7f;
-            --accent-3: #a02f5c;
-            --purple-soft: #fce8f0;
-            --pink-soft: #fce8f0;
-            --orange-soft: #fbe0e8;
-            --green: #2ecc71;
-            --yellow: #f5b400;
-            --red: #ff4d6d;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #fdf2f8 0%, #f3ecfa 50%, #ede4f7 100%);
+            font-family: var(--font-body);
+            background: var(--tint);
             min-height: 100vh;
             padding: 40px 20px;
             display: flex;
@@ -52,8 +29,7 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 28px;
-            box-shadow: 0 20px 50px rgba(184, 58, 107, 0.1),
-                        0 5px 20px rgba(106, 61, 158, 0.08);
+            box-shadow: none;
             padding: 40px;
             max-width: 1000px;
             width: 100%;
@@ -63,8 +39,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
-            gap: 15px;
+            margin-bottom: 24px;
+            gap: 16px;
         }
 
         .nav-btn {
@@ -76,7 +52,7 @@
             border-radius: 14px;
             font-size: 1.3em;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -86,7 +62,7 @@
 
         .nav-btn:hover {
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             transform: scale(1.08);
         }
 
@@ -100,7 +76,7 @@
         }
 
         h1 {
-            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-family: var(--font-display);
             font-size: 2.4em;
             font-weight: 800;
             color: var(--text);
@@ -113,33 +89,33 @@
             text-align: center;
             color: var(--text-dim);
             font-size: 0.85em;
-            margin-top: 6px;
+            margin-top: 8px;
         }
 
         .today-btn {
             display: block;
-            margin: 0 auto 25px;
+            margin: 0 auto 24px;
             background: var(--purple-soft);
             color: var(--accent-3);
             border: none;
-            padding: 10px 24px;
+            padding: 12px 24px;
             border-radius: 12px;
             font-size: 0.88em;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
         }
 
         .today-btn:hover {
             background: var(--accent-3);
-            color: #fff;
+            color: var(--on-accent);
             transform: translateY(-2px);
         }
 
         .weekdays {
             display: grid;
             grid-template-columns: repeat(7, 1fr) 90px;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 12px;
         }
 
@@ -147,10 +123,10 @@
             text-align: center;
             font-weight: 700;
             color: var(--text-dim);
-            padding: 10px 0;
+            padding: 12px 0;
             font-size: 0.8em;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
+            text-transform: none;
+            letter-spacing: normal;
         }
 
         .weekday.weekend {
@@ -160,25 +136,25 @@
         .weekday.load-header {
             color: var(--accent-3);
             font-size: 0.68em;
-            letter-spacing: 0.5px;
+            letter-spacing: normal;
         }
 
         .week-row {
             display: grid;
             grid-template-columns: repeat(7, 1fr) 90px;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 12px;
+            margin-bottom: 12px;
             align-items: stretch;
         }
 
         .day {
-            background: #fdfaff;
+            background: var(--card);
             border: 1.5px solid var(--border);
             border-radius: 16px;
             min-height: 110px;
-            padding: 10px;
+            padding: 12px;
             position: relative;
-            transition: all 0.25s ease;
+            transition: none;
             display: flex;
             flex-direction: column;
             cursor: pointer;
@@ -189,7 +165,7 @@
             background: var(--pink-soft);
             border-color: var(--accent);
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(184, 58, 107, 0.18);
+            box-shadow: none;
         }
 
         .day.empty {
@@ -199,21 +175,21 @@
         }
 
         .day.weekend {
-            background: #f7effa;
-            border-color: #e0cfe8;
+            background: var(--tint);
+            border-color: var(--border);
         }
 
         .day.weekend:hover {
-            background: #f0e0f5;
+            background: var(--tint);
             border-color: var(--accent-2);
-            box-shadow: 0 10px 25px rgba(125, 44, 138, 0.2);
+            box-shadow: none;
         }
 
         .day-number {
             font-weight: 800;
             color: var(--text);
             font-size: 1em;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -226,7 +202,7 @@
         .day-mini-bar {
             width: 26px;
             height: 5px;
-            background: #ede0f0;
+            background: var(--tint);
             border-radius: 3px;
             overflow: hidden;
         }
@@ -236,8 +212,7 @@
             width: 0%;
             border-radius: 3px;
             background: var(--green);
-            transition: width 0.4s ease, 
-            background 0.3s ease;
+            transition: none;
         }
 
         .day-mini-fill.level-low { background: var(--green); }
@@ -245,9 +220,9 @@
         .day-mini-fill.level-high { background: var(--red); }
 
         .day.today {
-            background: linear-gradient(135deg, #fce8f0, #fbe0e8);
+            background: var(--tint);
             border: 2px solid var(--accent);
-            box-shadow: 0 8px 20px rgba(184, 58, 107, 0.25);
+            box-shadow: none;
         }
 
         .day.today .day-number {
@@ -255,7 +230,7 @@
         }
 
         .day.today:hover {
-            box-shadow: 0 12px 28px rgba(184, 58, 107, 0.35);
+            box-shadow: none;
         }
 
         .day-preview {
@@ -278,7 +253,7 @@
 
         .day-task-preview {
             display: block;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -303,23 +278,23 @@
             background: transparent;
             border: none;
             border-radius: 0;
-            padding: 8px 6px;
+            padding: 8px 8px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            transition: all 0.3s ease;
+            transition: none;
         }
 
         .load-track {
             width: 14px;
             flex: 1;
-            background: #e8d0d9;
+            background: var(--tint);
             border-radius: 10px;
             overflow: hidden;
             display: flex;
             flex-direction: column-reverse;
-            margin: 6px 0;
+            margin: 8px 0;
         }
 
         .load-fill {
@@ -327,8 +302,7 @@
             height: 0%;
             border-radius: 10px;
             background: var(--green);
-            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-            background 0.4s ease;
+            transition: none;
         }
 
         .load-fill.level-low { background: var(--green); }
@@ -349,8 +323,8 @@
         .legend {
             display: flex;
             justify-content: center;
-            gap: 22px;
-            margin-top: 22px;
+            gap: 24px;
+            margin-top: 24px;
             flex-wrap: wrap;
             font-size: 0.82em;
             color: var(--text-dim);
@@ -373,27 +347,25 @@
         .legend-dot.high { background: var(--red); }
 
         .info-section {
-            margin-top: 55px;
+            margin-top: 56px;
             padding-top: 40px;
-            border-top: 2px solid #6a3d9e;
+            border-top: 2px solid var(--border);
         }
 
         .info-section h2 {
-            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-family: var(--font-display);
             font-size: 1.8em;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             text-align: center;
-            color: #6a3d9e;
+            color: var(--accent);
             font-weight: 800;
         }
 
-        .info-section h2 span {
-            color: var(--accent);
-        }
+
 
         .section-subtitle {
             text-align: center;
-            color: #6a3d9e;
+            color: var(--accent);
             font-size: 0.88em;
             margin-bottom: 32px;
             opacity: 0.75;
@@ -402,27 +374,27 @@
         .benefits-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 18px;
+            gap: 20px;
         }
 
         .benefit-card {
-            background: #fdfaff;
+            background: var(--card);
             border: 1.5px solid var(--border);
             border-radius: 18px;
-            padding: 26px 22px;
-            transition: all 0.3s ease;
+            padding: 28px 24px;
+            transition: none;
         }
 
-        .benefit-card:nth-child(1) { background: #fce8f0; }
-        .benefit-card:nth-child(2) { background: #f3ecfa; }
-        .benefit-card:nth-child(3) { background: #f9e0ed; }
-        .benefit-card:nth-child(4) { background: #ede4f7; }
-        .benefit-card:nth-child(5) { background: #fbe5f0; }
-        .benefit-card:nth-child(6) { background: #f0e6fa; }
+        .benefit-card:nth-child(1) { background: var(--tint); }
+        .benefit-card:nth-child(2) { background: var(--tint); }
+        .benefit-card:nth-child(3) { background: var(--tint); }
+        .benefit-card:nth-child(4) { background: var(--tint); }
+        .benefit-card:nth-child(5) { background: var(--tint); }
+        .benefit-card:nth-child(6) { background: var(--tint); }
 
         .benefit-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(106, 61, 158, 0.15);
+            box-shadow: none;
         }
 
         .benefit-card h3 {
@@ -441,22 +413,22 @@
         .steps {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .step {
             display: flex;
-            gap: 18px;
-            background: #b83a6b;
+            gap: 20px;
+            background: var(--accent);
             border: none;
             border-radius: 16px;
-            padding: 20px 22px;
+            padding: 20px 24px;
             align-items: flex-start;
             box-shadow: none;
         }
 
         .step:hover {
-            background: #b83a6b;
+            background: var(--accent);
             transform: none;
             box-shadow: none;
         }
@@ -466,8 +438,8 @@
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            background: #ffffff;
-            color: #b83a6b;
+            background: var(--card);
+            color: var(--accent);
             font-weight: 800;
             font-size: 1.05em;
             display: flex;
@@ -479,7 +451,7 @@
         .step-content h3 {
             font-size: 1em;
             color: var(--text);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             font-weight: 700;
         }
 
@@ -490,22 +462,22 @@
         }
 
         .step-content code {
-            background: #ffffff;
-            color: #b83a6b;
+            background: var(--card);
+            color: var(--accent);
             padding: 2px 8px;
             border-radius: 6px;
             font-size: 0.9em;
-            font-family: 'Courier New', monospace;
+            font-family: var(--font-body);
             font-weight: 700;
         }
 
         .tips-box {
-            margin-top: 35px;
-            background: #f9e8f5;
-            border: 1.5px solid #eed4e8;
+            margin-top: 36px;
+            background: var(--tint);
+            border: 1.5px solid var(--border);
             border-left: 5px solid var(--accent-2);
             border-radius: 16px;
-            padding: 24px 26px;
+            padding: 24px 28px;
         }
 
         .tips-box h3 {
@@ -519,14 +491,14 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 11px;
+            gap: 12px;
         }
 
         .tips-box li {
             font-size: 0.88em;
-            color: #6b3d6e;
+            color: var(--accent);
             line-height: 1.6;
-            padding-left: 22px;
+            padding-left: 24px;
             position: relative;
         }
 
@@ -540,7 +512,7 @@
 
         .footer {
             text-align: center;
-            margin-top: 35px;
+            margin-top: 36px;
             color: var(--text-faint);
             font-size: 0.82em;
         }
@@ -552,11 +524,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(45, 27, 61, 0.5);
+            background: var(--scrim);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             z-index: 1000;
-            padding: 30px 16px;
+            padding: 32px 16px;
             overflow-y: auto;
             animation: fadeIn 0.2s ease;
         }
@@ -578,14 +550,14 @@
         }
 
         .day-modal {
-            background: #fff;
+            background: var(--card);
             border: 1px solid var(--border);
             border-radius: 24px;
             max-width: 620px;
             width: 100%;
-            padding: 32px 30px;
+            padding: 32px 32px;
             position: relative;
-            box-shadow: 0 30px 70px rgba(45, 27, 61, 0.25);
+            box-shadow: none;
             animation: slideUp 0.3s ease;
             margin: auto;
         }
@@ -602,7 +574,7 @@
             font-size: 1.05em;
             color: var(--accent);
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -611,26 +583,26 @@
 
         .day-modal-close:hover {
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             transform: rotate(90deg);
         }
 
         .day-modal-header {
-            margin-bottom: 22px;
-            padding-right: 30px;
+            margin-bottom: 24px;
+            padding-right: 32px;
         }
 
         .day-modal-date {
             font-size: 0.82em;
             color: var(--accent);
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 6px;
+            text-transform: none;
+            letter-spacing: normal;
+            margin-bottom: 8px;
         }
 
         .day-modal-title {
-            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-family: var(--font-display);
             font-size: 2em;
             font-weight: 800;
             color: var(--text);
@@ -668,12 +640,12 @@
 
         .task-item {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             align-items: stretch;
-            background: #fdfaff;
+            background: var(--card);
             border: 1.5px solid var(--border);
             border-radius: 14px;
-            padding: 10px;
+            padding: 12px;
             transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.25, 1),
                         box-shadow 0.22s ease, border-color 0.22s ease,
                         background-color 0.22s ease, opacity 0.22s ease;
@@ -693,12 +665,12 @@
         .task-item.is-dragging {
             opacity: 0.72;
             transform: scale(0.985);
-            box-shadow: 0 12px 26px rgba(45, 27, 61, 0.18);
+            box-shadow: none;
         }
 
         .task-item.is-drop-target {
             transform: scale(1.015);
-            box-shadow: 0 8px 20px rgba(184, 58, 107, 0.14);
+            box-shadow: none;
         }
 
         .task-drag-handle {
@@ -721,25 +693,25 @@
             border: 1px solid var(--border);
             border-radius: 9px;
             color: var(--text-faint);
-            background: #fff;
+            background: var(--card);
             font-size: 1.2em;
             cursor: pointer;
         }
 
         .task-priority.is-active {
-            color: #a86c0a;
-            background: #fff4d6;
-            border-color: #e7bd62;
+            color: var(--accent);
+            background: var(--tint);
+            border-color: var(--border);
         }
 
-        .task-item.is-priority { border-color: #e7bd62; }
+        .task-item.is-priority { border-color: var(--border); }
 
         .task-number {
             flex-shrink: 0;
             width: 32px;
             height: 32px;
             border-radius: 10px;
-            background: #fce8f0;
+            background: var(--tint);
             color: var(--accent);
             font-weight: 800;
             font-size: 0.9em;
@@ -761,7 +733,7 @@
             background: transparent;
             border: none;
             border-bottom: 1.5px solid var(--border);
-            padding: 6px 4px;
+            padding: 8px 4px;
             color: var(--text);
             font-family: inherit;
             font-size: 0.92em;
@@ -788,22 +760,22 @@
         .task-repeat-row {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             color: var(--text-dim);
             font-size: 0.76em;
         }
 
         .task-repeat-select {
             max-width: 170px;
-            padding: 5px 7px;
+            padding: 4px 8px;
             color: var(--text);
-            background: #fff;
+            background: var(--card);
             border: 1px solid var(--border);
             border-radius: 8px;
             font: inherit;
         }
 
-        .task-repeat-select:disabled { opacity: 0.8; }
+        .task-repeat-select:disabled { color: var(--text-dim); background: var(--canvas); border-color: var(--border); cursor: not-allowed; }
         .task-repeat-hint { color: var(--text-faint); font-size: 0.68em; }
 
         .task-time-label {
@@ -814,17 +786,17 @@
 
         .task-time-input {
             width: 62px;
-            background: #fff;
+            background: var(--card);
             border: 1.5px solid var(--border);
             border-radius: 8px;
-            padding: 5px 8px;
+            padding: 4px 8px;
             color: var(--text);
             font-family: inherit;
             font-size: 0.85em;
             font-weight: 700;
             text-align: center;
             outline: none;
-            transition: all 0.2s ease;
+            transition: none;
         }
 
         .task-time-input:focus {
@@ -853,7 +825,7 @@
             font-size: 0.8em;
             color: var(--accent);
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 4px 12px;
             background: var(--pink-soft);
             border-radius: 8px;
         }
@@ -868,7 +840,7 @@
             color: var(--accent);
             font-size: 1em;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -878,7 +850,7 @@
 
         .task-delete:hover {
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
         }
 
         .empty-tasks {
@@ -887,22 +859,22 @@
             color: var(--text-faint);
             font-size: 0.88em;
             font-style: italic;
-            background: #fdfaff;
+            background: var(--card);
             border: 1.5px dashed var(--border);
             border-radius: 14px;
         }
 
         .add-task-btn {
             width: 100%;
-            background: #fce8f0;
+            background: var(--tint);
             color: var(--accent);
-            border: 1.5px dashed #e8b0c5;
+            border: 1.5px dashed var(--border);
             border-radius: 14px;
-            padding: 14px;
+            padding: 16px;
             font-size: 0.92em;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
             font-family: inherit;
             display: flex;
             align-items: center;
@@ -912,16 +884,16 @@
 
         .add-task-btn:hover {
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             border-color: var(--accent);
             border-style: solid;
         }
 
         .day-load-section {
-            background: #fce8f0;
-            border: 1.5px solid #e8d0d9;
+            background: var(--tint);
+            border: 1.5px solid var(--border);
             margin-top: 20px;
-            padding: 18px 20px;
+            padding: 20px 20px;
             border-radius: 14px;
         }
 
@@ -936,8 +908,8 @@
             font-size: 0.85em;
             color: var(--text-dim);
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            text-transform: none;
+            letter-spacing: normal;
         }
 
         .day-load-value {
@@ -953,7 +925,7 @@
 
         .day-load-track-horizontal {
             height: 12px;
-            background: #e8d0d9;
+            background: var(--tint);
             border-radius: 10px;
             overflow: hidden;
             margin-bottom: 12px;
@@ -964,8 +936,7 @@
             width: 0%;
             border-radius: 10px;
             background: var(--green);
-            transition: width 0.4s ease, 
-            background 0.4s ease;
+            transition: none;
         }
 
         .day-load-fill-horizontal.level-low { background: var(--green); }
@@ -978,7 +949,7 @@
             font-size: 0.8em;
             color: var(--text-faint);
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 8px;
         }
 
         .day-load-info strong {
@@ -987,22 +958,22 @@
         }
 
         .day-modal-footer {
-            margin-top: 22px;
+            margin-top: 24px;
             display: flex;
-            gap: 10px;
+            gap: 12px;
             justify-content: flex-end;
         }
 
         .day-modal-btn {
-            background: #fdfaff;
+            background: var(--card);
             border: 1.5px solid var(--border);
             color: var(--text);
-            padding: 11px 22px;
+            padding: 12px 24px;
             border-radius: 11px;
             font-size: 0.9em;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: none;
             font-family: inherit;
         }
 
@@ -1012,20 +983,20 @@
         }
 
         .day-modal-btn.primary {
-            background: linear-gradient(135deg, #b83a6b, #d44d7f);
+            background: var(--tint);
             border: none;
-            color: #fff;
-            box-shadow: 0 6px 18px rgba(184, 58, 107, 0.35);
+            color: var(--on-accent);
+            box-shadow: none;
         }
 
         .day-modal-btn.primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(184, 58, 107, 0.5);
+            box-shadow: none;
         }
 
         .day-modal-btn.danger {
             color: var(--accent);
-            border-color: #f0d0e0;
+            border-color: var(--border);
         }
 
         .day-modal-btn.danger:hover {
@@ -1062,20 +1033,20 @@
 
             .week-row {
                 grid-auto-rows: clamp(48px, 13.5vw, 58px);
-                margin-bottom: 6px;
+                margin-bottom: 8px;
             }
 
             .day {
                 width: 100%;
                 height: 100%;
                 min-height: 0;
-                padding: 4px 3px;
+                padding: 4px 4px;
                 border-radius: 10px;
             }
 
             .day-number {
                 min-width: 0;
-                margin-bottom: 3px;
+                margin-bottom: 4px;
                 gap: 2px;
                 font-size: clamp(10px, 2.8vw, 12px);
                 line-height: 1;
@@ -1125,13 +1096,14 @@
 
             .weekday {
                 min-width: 0;
-                padding: 7px 0;
+                padding: 8px 0;
                 font-size: clamp(9px, 2.25vw, 10px);
                 letter-spacing: 0;
             }
         }
 
     </style>
+    <link rel="stylesheet" href="planner.css">
 </head>
 <body>
 <div class="mobile-menu-bar" aria-label="Мобильная навигация">
@@ -1149,16 +1121,16 @@
 
     <nav class="left-menu-nav">
         <a href="index.html" class="left-menu-item active">
-            <span class="left-menu-icon"></span>
+            <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v15H4z M8 3v6m8-6v6M4 11h16"/></svg>
             <span class="left-menu-label">Главная</span>
         </a>
         <a href="info-help.html" class="left-menu-item">
-            <span class="left-menu-icon"></span>
+            <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14"/></svg>
             <span class="left-menu-label">Инструкция</span>
         </a>
 
         <a href="benefits.html" class="left-menu-item">
-            <span class="left-menu-icon"></span>
+            <svg class="left-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h4v6H3z M10 9h4v11h-4z M17 4h4v16h-4z"/></svg>
             <span class="left-menu-label">Польза</span>
         </a>
     </nav>
@@ -1202,7 +1174,7 @@
 
     <div class="right-menu-stats">
         <div class="right-stat">
-            <span class="right-stat-label">Дел всего</span>
+            <span class="right-stat-label">Всего дел</span>
             <span class="right-stat-value" id="rightTaskCount">0</span>
         </div>
         <div class="right-stat">
@@ -1227,15 +1199,15 @@
             <span id="rightWeekLoadDates"></span><span id="rightWeekLoadTime"></span></div>
     </div>
     <div class="right-menu-tasks" id="rightTasksList" aria-label="Дела на сегодня">
-        <div class="right-empty">Пока нет дел на сегодня</div>
+        <div class="right-empty">На сегодня дел пока нет</div>
     </div>
     <section class="right-search opt-panel" aria-labelledby="opt-title">
-        <h2 class="right-search-label" id="opt-title">Оптимизация нагрузки</h2>
+        <h2 class="right-search-label" id="opt-title">Как распределить нагрузку</h2>
         <div id="opt-period"></div>
-        <div class="opt-balance-label">Равномерность нагрузки</div>
+        <div class="opt-balance-label">Нагрузка по дням</div>
         <strong id="opt-current">Недостаточно данных</strong>
         <small id="opt-advice"></small>
-        <button class="day-modal-btn primary" type="button" id="opt-open">Оптимизировать нагрузку</button>
+        <button class="day-modal-btn primary" type="button" id="opt-open">Подобрать расписание</button>
         <button class="day-modal-btn" type="button" id="opt-undo" hidden>Отменить последнее изменение плана</button>
         <small id="opt-notice" role="status"></small>
     </section>
@@ -1258,7 +1230,7 @@
             </div>
             <div class="quote-controls">
                 <button type="button" id="quotePrev" aria-label="Предыдущая цитата">‹</button>
-                <button type="button" id="quoteNext" aria-label="Следующая цитата">›</button>
+                <button type="button" id="quoteNext" aria-label="Следующая цитата"><span class="next-chevron" aria-hidden="true"></span></button>
             </div>
         </div>
     </section>
@@ -1266,15 +1238,16 @@
 
     <div class="container">
         <div class="header">
+            <button class="today-btn" id="todayBtn">Сегодня</button>
             <button class="nav-btn" id="prevBtn" title="Предыдущий месяц">‹</button>
             <div class="title-block">
                 <h1 id="monthTitle">Октябрь 2026</h1>
-                <p class="subtitle">Кликните по дню, чтобы добавить дела</p>
+                <p class="subtitle">Выберите день, чтобы добавить дело</p>
             </div>
-            <button class="nav-btn" id="nextBtn" title="Следующий месяц">›</button>
+            <button class="nav-btn" id="nextBtn" title="Следующий месяц"><span class="next-chevron" aria-hidden="true"></span></button>
         </div>
 
-        <button class="today-btn" id="todayBtn">Сегодня</button>
+
 
         <div class="weekdays">
             <div class="weekday">Пн</div>
@@ -1290,12 +1263,12 @@
         <div id="calendarWeeks"></div>
 
         <div class="legend">
-            <div class="legend-item"><span class="legend-dot low"></span> Свободно (0–33%)</div>
-            <div class="legend-item"><span class="legend-dot mid"></span> Средне (34–66%)</div>
-            <div class="legend-item"><span class="legend-dot high"></span> Загружено (67–100%)</div>
+            <div class="legend-item"><span class="legend-dot low"></span> Свободно (от 0 до 33%)</div>
+            <div class="legend-item"><span class="legend-dot mid"></span> Средне (от 34 до 66%)</div>
+            <div class="legend-item"><span class="legend-dot high"></span> Загружено (от 67 до 100%)</div>
         </div>
-       
-        <p class="footer">Нагрузка дня считается по суммарному времени всех дел</p>
+
+        <p class="footer">Нагрузка зависит от того, сколько времени занимают все дела за день.</p>
     </div>
 
     <div class="day-modal-overlay" id="dayModal">
@@ -1336,11 +1309,11 @@
     </div>
 
     <dialog id="opt-dialog" aria-labelledby="opt-heading">
-        <h2 id="opt-heading">Оптимизация нагрузки</h2>
+        <h2 id="opt-heading">Как распределить нагрузку</h2>
         <div class="opt-scroll">
         <form id="opt-form">
             <label class="opt-mode">Что спланировать?
-                <select id="opt-mode"><option value="calendar">Дела из календаря</option><option value="goal">Занятия для своих дел</option></select>
+                <select id="opt-mode"><option value="calendar">Дела из календаря</option><option value="goal">Запланировать новые занятия</option></select>
             </label>
             <fieldset id="opt-goal-fields" hidden disabled>
                 <div id="opt-goals"></div>
@@ -1371,7 +1344,7 @@
             <div id="opt-skips" aria-label="Исключённые даты"></div>
             <label><input type="checkbox" id="opt-weekends"> Исключить субботу и воскресенье</label>
             <label><input type="checkbox" id="opt-split"> Делить задания от 60 минут на части</label>
-            <p id="opt-hint">Выполненные и повторяющиеся дела останутся на своих датах.</p>
+            <p id="opt-hint">У выполненных и повторяющихся дел даты останутся прежними.</p>
             <button type="submit" class="day-modal-btn" id="opt-calculate">Подобрать расписание</button>
         </form>
         <div id="opt-result" aria-live="polite"></div>
@@ -1520,7 +1493,7 @@
             if (tasks.length === 0) {
                 const empty = document.createElement('div');
                 empty.className = 'right-empty';
-                empty.textContent = 'Пока нет дел на сегодня';
+                empty.textContent = 'На сегодня дел пока нет';
                 rightTasksList.appendChild(empty);
                 return;
             }
@@ -1585,7 +1558,7 @@
             if (matches.length === 0) {
                 const empty = document.createElement('div');
                 empty.className = 'right-search-empty';
-                empty.textContent = 'Ничего не найдено';
+                empty.textContent = 'Таких дел не нашлось';
                 taskSearchResults.appendChild(empty);
                 return;
             }
@@ -2199,7 +2172,7 @@
             if (currentTasks.length === 0) {
                 const empty = document.createElement('div');
                 empty.className = 'empty-tasks';
-                empty.textContent = 'Пока нет дел. Нажмите «Добавить дело», чтобы начать.';
+                empty.textContent = 'На этот день дел пока нет. Нажмите «Добавить дело».';
                 tasksList.appendChild(empty);
                 return;
             }

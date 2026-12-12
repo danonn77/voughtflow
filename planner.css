@@ -1,0 +1,137 @@
+﻿/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: restyle
+ * paper: lavender · accent: plum · display: Georgia · body: Segoe UI
+ * nav: side panels · signature: month grid with weekly load · states: today, weekend, planned
+ * axes: lavender/serif/plum · posture: calendar · v2.0.0 */
+/* Hallmark · pre-emit critique: the month needs to lead; aligned the controls and softened the surrounding panels. */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body[data-theme] {
+    --card: inherit; --border: inherit; --text: inherit; --text-dim: inherit; --text-faint: inherit;
+    --accent: inherit; --green: inherit; --yellow: inherit; --red: inherit;
+    --accent-2: var(--accent); --accent-3: var(--accent);
+    --pink-soft: var(--tint); --purple-soft: var(--tint); --orange-soft: var(--weekend);
+}
+body, body[data-theme] {
+    background: var(--canvas) !important;
+    color: var(--text);
+    font-family: var(--font-body);
+}
+body > .container { max-width: 62rem; border: 0; border-radius: 20px; box-shadow: none; background: var(--card); }
+h1, #monthTitle, .right-menu-date, .day-modal-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -.035em;
+    background: none;
+    color: var(--text);
+    -webkit-text-fill-color: currentColor;
+}
+h1 { text-align: left; }
+.subtitle { color: var(--text-dim); text-align: left; }
+.logo-mark { background: none; border-radius: 0; object-fit: contain; }
+.logo-text { font-family: var(--font-body); font-weight: 650; }
+.left-menu-logo, .right-menu-header { border-bottom: 1px solid var(--border); }
+.left-menu-item { border-color: var(--clear); border-radius: 10px; padding: 12px; }
+.left-menu-item.active, .left-menu-item.active:hover { background: var(--tint); color: var(--accent); }
+.left-menu-icon { width: 20px; height: 20px; }
+.left-holidays { margin-top: 20px; background: var(--weekend); border: 0; padding: 16px; }
+.right-menu-label, .quote-card-label, .weekday, .weekday.load-header {
+    text-transform: none; letter-spacing: normal; font-weight: 600;
+}
+.right-menu-date { font-size: 1.55em; }
+.right-menu-load.right-ring-load { background: var(--mint); border-radius: 12px; }
+.right-ring-load + .right-ring-load, .quote-card { background: var(--tint); }
+.quote-card { border: 0; }
+.quote-text { font-family: var(--font-display); font-size: .96em; }
+.header { flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.title-block { order: -1; flex: 1 1 14rem; min-width: 0; text-align: left; }
+#monthTitle { font-size: 2.65em; line-height: 1.06; margin: 0; }
+.header .subtitle { margin: 8px 0 0; line-height: 1.4; }
+.nav-btn, .today-btn {
+    width: 38px; height: 38px; margin: 0; padding: 0; border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); background: var(--card);
+}
+.today-btn { width: auto; padding-inline: 12px; color: var(--accent); background: var(--tint); border-color: var(--clear); }
+.nav-btn:hover, .today-btn:hover, .day-modal-btn.primary, #opt-open {
+    background: var(--accent); color: var(--on-accent); transform: none; box-shadow: none;
+}
+.weekdays, .week-row { gap: 4px; margin-bottom: 4px; }
+.weekday { text-align: left; padding-inline: 8px; color: var(--text-dim); }
+.weekday.load-header { text-align: center; padding-inline: 0; }
+.day, .day.weekend, .day.empty, .day.today {
+    border: 1px solid var(--border); background: var(--card); border-radius: 8px; box-shadow: none;
+}
+.day.weekend { background: var(--weekend); }
+.day.empty { background: var(--canvas); border-color: var(--clear); }
+.day.today { background: var(--tint); border-color: var(--accent); box-shadow: inset 0 2px var(--accent); }
+.day:not(.empty):hover { background: var(--tint); border-color: var(--accent); transform: none; box-shadow: none; }
+.day-number, .load-percent, .right-stat-value { font-variant-numeric: tabular-nums; }
+.day-number { font-weight: 600; }
+.day-preview.empty-text { font-style: normal; color: var(--text-faint); }
+.day-mini-bar, .load-track { background: var(--border); }
+.load-track { width: 7px; }
+.legend { justify-content: flex-start; gap: 8px 20px; color: var(--text-dim); }
+.footer { text-align: left; color: var(--text-dim); border-color: var(--border); }
+.day-modal, #opt-dialog { border-radius: 18px; background: var(--card); color: var(--text); }
+body .benefit-card:nth-child(n), body .step { background: var(--tint); border: 0; }
+body .benefit-card:nth-child(3n + 2), body .tips-box { background: var(--mint); border: 0; }
+body .benefit-card:nth-child(3n), body .step-number { background: var(--weekend); }
+.step-content h3, .step-content p, .tips-box h3, .tips-box li { color: var(--text); }
+.step-number, .step-content code { color: var(--accent); }
+.benefits-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+body :is(.day, .day-mini-fill, .load-fill, .right-load-fill, button, .step, .benefit-card, a) { transition: none; }
+
+@media (min-width: 701px) {
+    body:has(#calendarWeeks) {
+        display: grid;
+        --panel-width: minmax(200px, 1fr);
+        grid-template-columns: var(--panel-width) minmax(0, 3.42fr) var(--panel-width);
+        gap: clamp(12px, 1.5vw, 28px);
+        align-items: start;
+        margin-inline: auto;
+        padding: 24px 8px;
+    }
+    #leftMenu, #rightMenu {
+        position: sticky; inset: 18px auto auto; width: auto; height: calc(100dvh - 40px);
+        min-width: 0; border: 1px solid var(--border); border-radius: 18px;
+        padding: 16px 12px; background: var(--card) !important;
+    }
+    #rightMenu { grid-column: 3; grid-row: 1; padding: 20px 16px; }
+    body:has(#calendarWeeks) > .container { grid-column: 2; grid-row: 1; max-width: none; padding: clamp(16px, 2vw, 36px); }
+    .weekdays, .week-row { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(54px, .8fr); }
+    .day { min-height: clamp(76px, 7vw, 108px); padding: 8px; }
+    .day-mini-bar { max-width: 32%; height: 3px; }
+}
+@media (min-width: 1051px) {
+    body:has(#calendarWeeks) {
+        column-gap: calc(clamp(12px, 1.5vw, 28px) - 6px);
+        padding-inline: 14px;
+    }
+}
+@media (min-width: 1640px) {
+    body:has(#calendarWeeks) {
+        --panel-width: 290px;
+        grid-template-columns: var(--panel-width) minmax(0, 1044px) var(--panel-width);
+        justify-content: space-between;
+    }
+}
+@media (min-width: 701px) and (max-width: 1050px) {
+    body:has(#calendarWeeks) { grid-template-columns: minmax(160px, 1fr) minmax(0, 3.7fr); }
+    #rightMenu { grid-column: 2; grid-row: 2; position: static; height: auto; }
+}
+@media (max-width: 700px) {
+    .header { gap: 8px; margin-bottom: 16px; }
+    .title-block { flex-basis: 100%; margin-bottom: 4px; }
+    #monthTitle { font-size: 2.1em; }
+    .weekday { text-align: center; padding-inline: 0; }
+    .weekdays, .week-row { gap: 2px; }
+    .today-btn { margin-right: auto; }
+    .day-mini-bar { height: 3px; }
+}
+.next-chevron {
+    display: inline-block; width: .42em; height: .42em;
+    border: solid currentColor; border-width: 1.5px 1.5px 0 0;
+    transform: translateX(-1px) rotate(45deg);
+}
+.task-item.is-priority { border-color: var(--yellow); }
+.task-priority.is-active { color: var(--yellow); }

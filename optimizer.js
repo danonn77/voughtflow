@@ -13,12 +13,12 @@ function localStudyDate(date = new Date()) {
 
 function loadBalance(loads) {
     const mean = loads.reduce((sum, minutes) => sum + minutes, 0) / loads.length;
-    if (!(mean > 0)) return ['Недостаточно данных', 'Добавьте задания с длительностью в доступные дни периода.'];
+    if (!(mean > 0)) return ['Недостаточно данных', 'Добавьте дело на один из доступных дней и укажите, сколько времени оно займёт.'];
     // Коэффициент вариации безразмерен: оценка сохраняется при смене масштаба.
     const relative = Math.sqrt(loadVariance(loads)) / mean;
     if (relative <= 0.25) return ['Равномерная', 'Дневная нагрузка примерно одинакова. Можно оставить расписание как есть.'];
     if (relative <= 0.5) return ['Умеренно неравномерная', 'Некоторые дни загружены сильнее. Попробуйте перенести одно дело на более свободный день.'];
-    return ['Неравномерная', 'Нагрузка заметно различается по дням. Проверьте варианты переноса в оптимизаторе.'];
+    return ['Неравномерная', 'Одни дни заметно загруженнее других. Нажмите «Подобрать расписание», чтобы посмотреть, какие дела можно перенести.'];
 }
 
 function movableStudyTask(task, done) {
@@ -86,7 +86,7 @@ function optimizeStudyDays(days, limit, split, today = localStudyDate()) {
         if (loads.has(part.date)) loads.set(part.date, loads.get(part.date) + part.minutes);
     }
     for (const [date, minutes] of loads) {
-        if (minutes > limit) warnings.push(date + ' — закреплённые дела уже превышают лимит.');
+        if (minutes > limit) warnings.push(date + ': закреплённые дела уже занимают больше времени, чем вы отвели на день.');
     }
     function allowed(entry, date) {
         return date >= today && (!entry.task.deadline || date <= entry.task.deadline);
@@ -119,7 +119,7 @@ function optimizeStudyDays(days, limit, split, today = localStudyDate()) {
             if (date) pieces.push({ entry, date, minutes });
         }
         if (!pieces.length) {
-            warnings.push((entry.task.text || 'Дело') + ' (' + entry.origin + ') — нет места до срока в пределах лимита.');
+            warnings.push((entry.task.text || 'Дело') + ' (' + entry.origin + '): до срока не хватает времени при таком дневном лимите.');
         }
         for (const part of pieces) {
             placed.push(part);
@@ -170,7 +170,7 @@ function optimizeStudyDays(days, limit, split, today = localStudyDate()) {
     }
     if (!warnings.length) for (let pass = 0; pass < 100 && improve(); pass++) {}
     if (!warnings.length && !preservesStudyTime(entries, placed))
-        warnings.push('Не удалось сохранить длительность каждого задания. Расписание сохранено в исходном виде.');
+        warnings.push('Не удалось распределить дела так, чтобы каждое заняло столько же времени. Расписание осталось прежним.');
     let after = loadVariance([...loads.values()]);
     const better = !warnings.length && after < before - 1e-9;
     if (!better) {

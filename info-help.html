@@ -6,13 +6,7 @@
     <title>Как пользоваться календарём</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        @font-face {
-            font-family: 'A Dream De La Danno';
-            src: url('fonts/ADreamDeLaDanno.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-            font-display: swap;
-        }
+
 
         * {
             margin: 0;
@@ -20,23 +14,9 @@
             box-sizing: border-box;
         }
 
-        :root {
-            --card: #ffffff;
-            --border: #e8d9e4;
-            --text: #2d1b3d;
-            --text-dim: #8a6f8f;
-            --text-faint: #bda5c2;
-            --accent: #b83a6b;
-            --accent-2: #7d2c8a;
-            --accent-3: #6a3d9e;
-            --purple-soft: #f3ecfa;
-            --pink-soft: #fce8f0;
-            --yellow: #f5b400;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #fdf2f8 0%, #f3ecfa 50%, #ede4f7 100%);
+            font-family: var(--font-body);
+            background: var(--tint);
             min-height: 100vh;
             padding: 40px 20px;
             color: var(--text);
@@ -46,7 +26,7 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 28px;
-            box-shadow: 0 20px 50px rgba(184, 58, 107, 0.1);
+            box-shadow: none;
             padding: 40px;
             max-width: 1000px;
             width: 100%;
@@ -60,27 +40,27 @@
             background: var(--pink-soft);
             color: var(--accent);
             text-decoration: none;
-            padding: 10px 18px;
+            padding: 12px 20px;
             border-radius: 12px;
             font-size: 0.9em;
             font-weight: 700;
-            transition: all 0.25s ease;
+            transition: none;
             margin-bottom: 28px;
         }
 
         .back-btn:hover {
             background: var(--accent);
-            color: #fff;
+            color: var(--on-accent);
             transform: translateX(-3px);
         }
 
         h1 {
-            font-family: 'A Dream De La Danno', 'Segoe UI', sans-serif;
+            font-family: var(--font-display);
             font-size: 2.4em;
             text-align: center;
             color: var(--text);
             font-weight: 800;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             letter-spacing: -0.5px;
         }
 
@@ -88,22 +68,22 @@
             text-align: center;
             color: var(--text-dim);
             font-size: 0.95em;
-            margin-bottom: 38px;
+            margin-bottom: 40px;
         }
 
         .steps {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .step {
             display: flex;
-            gap: 18px;
-            background: #6a3d9e;
+            gap: 20px;
+            background: var(--accent);
             border: none;
             border-radius: 16px;
-            padding: 20px 22px;
+            padding: 20px 24px;
             align-items: flex-start;
         }
 
@@ -112,8 +92,8 @@
             width: 42px;
             height: 42px;
             border-radius: 50%;
-            background: #ffffff;
-            color: #6a3d9e;
+            background: var(--card);
+            color: var(--accent);
             font-weight: 800;
             font-size: 1.05em;
             display: flex;
@@ -123,39 +103,39 @@
 
         .step-content h3 {
             font-size: 1em;
-            color: #ffffff;
-            margin-bottom: 6px;
+            color: var(--on-accent);
+            margin-bottom: 8px;
             font-weight: 700;
         }
 
         .step-content p {
             font-size: 0.88em;
-            color: #e8daf5;
+            color: var(--on-accent);
             line-height: 1.6;
         }
 
         .step-content code {
-            background: #ffffff;
-            color: #6a3d9e;
+            background: var(--card);
+            color: var(--accent);
             padding: 2px 8px;
             border-radius: 6px;
             font-size: 0.9em;
-            font-family: 'Courier New', monospace;
+            font-family: var(--font-body);
             font-weight: 700;
         }
 
         .tips-box {
-            margin-top: 35px;
-            background: #fff8e5;
-            border: 1.5px solid #ffe6a3;
+            margin-top: 36px;
+            background: var(--tint);
+            border: 1.5px solid var(--border);
             border-left: 5px solid var(--yellow);
             border-radius: 16px;
-            padding: 24px 26px;
+            padding: 24px 28px;
         }
 
         .tips-box h3 {
             font-size: 1.08em;
-            color: #b8860b;
+            color: var(--accent);
             margin-bottom: 16px;
             font-weight: 700;
         }
@@ -164,14 +144,14 @@
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 11px;
+            gap: 12px;
         }
 
         .tips-box li {
             font-size: 0.88em;
-            color: #8a6d1f;
+            color: var(--accent);
             line-height: 1.6;
-            padding-left: 22px;
+            padding-left: 24px;
             position: relative;
         }
 
@@ -183,6 +163,7 @@
             font-weight: 800;
         }
     </style>
+    <link rel="stylesheet" href="planner.css">
 </head>
 <body>
     <div class="container">
@@ -190,62 +171,62 @@
             <a href="index.html" class="back-btn">← Назад к календарю</a>
         </div>
 
-        <h1>Как пользоваться</h1>
-        <p class="subtitle">Разберётесь за минуту - ничего сложного</p>
+        <h1>Как пользоваться календарём</h1>
+        <p class="subtitle">Выберите день, запишите дела и посмотрите, сколько времени они займут.</p>
 
         <div class="steps">
             <div class="step">
                 <div class="step-number">1</div>
                 <div class="step-content">
-                    <h3>Кликните по дню</h3>
-                    <p>Нажмите на любую ячейку с числом - откроется окно со списком дел. Кнопки <code>‹</code> и <code>›</code> переключают месяцы.</p>
+                    <h3>Выберите день</h3>
+                    <p>Нажмите на дату, чтобы открыть список дел. Перейти к другому месяцу можно стрелками <code>‹</code> и <code>›</code>.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">2</div>
                 <div class="step-content">
                     <h3>Добавьте дело</h3>
-                    <p>Нажмите «Добавить дело», напишите что нужно сделать и укажите время в минутах или часах.</p>
+                    <p>Нажмите «Добавить дело». Напишите, что нужно сделать и сколько минут или часов это займёт.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">3</div>
                 <div class="step-content">
                     <h3>Следите за нагрузкой</h3>
-                    <p>Чем больше суммарное время дел, тем выше процент нагрузки. 100% = 12 часов активных дел.</p>
+                    <p>Чем больше времени вы отвели на дела, тем выше нагрузка. Если дела занимают 12 часов, шкала покажет 100%.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">4</div>
                 <div class="step-content">
-                    <h3>Управляйте списком</h3>
-                    <p>Можно удалить ненужное дело кнопкой корзины. Все изменения сохраняются автоматически.</p>
+                    <h3>Удалите лишнее</h3>
+                    <p>Чтобы удалить дело, нажмите на крестик рядом с ним. Календарь сам сохраняет все изменения.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">5</div>
                 <div class="step-content">
                     <h3>Планируйте заранее</h3>
-                    <p>Листайте вперёд на следующую неделю или месяц и добавляйте дела сразу, как только о них узнали.</p>
+                    <p>Как только узнаете о новом деле, запишите его на нужную дату. Можно сразу добавить планы на следующую неделю или месяц.</p>
                 </div>
             </div>
             <div class="step">
                 <div class="step-number">6</div>
                 <div class="step-content">
-                    <h3>Смотрите на шкалы</h3>
-                    <p>Мини-полоска у числа - нагрузка дня, вертикальная шкала справа - нагрузка всей недели.</p>
+                    <h3>Сравните нагрузку за день и неделю</h3>
+                    <p>Полоска рядом с датой показывает нагрузку за день. На большом экране справа от каждой недели есть шкала нагрузки за всю неделю.</p>
                 </div>
             </div>
         </div>
 
         <div class="tips-box">
-            <h3>Полезные советы</h3>
+            <h3>Как спланировать неделю</h3>
             <ul>
-                <li>Реально оценивайте время на каждое дело - это ключ к точной нагрузке.</li>
-                <li>Крупные дела разбивайте на мелкие шаги - их проще выполнять и точнее планировать.</li>
-                <li>Оставляйте 1–2 «свободных» дня в неделю - шкала подскажет, где вы перегружены.</li>
-                <li>Проверяйте календарь утром и вечером: утром - что делать, вечером - что сделано.</li>
-                <li>Не бойтесь переносить дела - лучше честно передвинуть, чем тащить «просроченное».</li>
+                <li>Учитывайте, сколько времени у вас обычно уходит на дело. Тогда шкала точнее покажет нагрузку.</li>
+                <li>Разбейте большое дело на шаги. Так проще оценить время на каждый шаг и взяться за него.</li>
+                <li>Оставьте один или два дня в неделю свободными. По шкале видно, где дел уже слишком много.</li>
+                <li>Утром посмотрите, что у вас в планах, а вечером отметьте, что успели.</li>
+                <li>Если не успели закончить дело, перенесите его на другой день.</li>
             </ul>
         </div>
     </div>

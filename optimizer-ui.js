@@ -70,7 +70,7 @@
         settings.excluded.forEach(date => skipped.add(date));
         drawSkips();
         invalidate();
-        if (el('mode').value === 'calendar' && !hasMovableTasks(readDays(settings))) result.textContent = 'Нет заданий для оптимизации';
+        if (el('mode').value === 'calendar' && !hasMovableTasks(readDays(settings))) result.textContent = 'В этом периоде нет дел, которые можно перенести.';
         el('notice').textContent = '';
         dialog.showModal();
         dialog.querySelector('.opt-scroll').scrollTop = 0;
@@ -99,8 +99,8 @@
         el('calendar-fields').hidden = el('calendar-fields').disabled = goal;
         if (goal && !el('goals').children.length) addGoal();
         el('split').parentElement.hidden = goal;
-        el('hint').textContent = goal ? 'Важные дела получают даты первыми. Если в неделе осталось мало доступных дней, занятие ставится на каждый из них.' :
-            'Выполненные и повторяющиеся дела останутся на своих датах.';
+        el('hint').textContent = goal ? 'Календарь сначала подберёт даты для важных дел. Если на неделе мало свободных дней для занятий, он запланирует занятие на каждый из них.' :
+            'У выполненных и повторяющихся дел даты останутся прежними.';
         el('calculate').textContent = goal ? 'Показать варианты' : 'Подобрать расписание';
         el('apply').textContent = goal ? 'Добавить в календарь' : 'Применить';
     };
@@ -130,7 +130,7 @@
             const field = name => row.querySelector('[name="' + name + '"]');
             const title = field('title').value.trim(), start = field('start').value, end = field('end').value;
             if (!title) throw new Error('Введите название каждого дела.');
-            if (start < localStudyDate()) throw new Error('Начало дела должно быть сегодня или позже.');
+            if (start < localStudyDate()) throw new Error('Выберите сегодняшнюю или более позднюю дату начала.');
             const weeks = new Map();
             for (const day of readDays({ ...settings, start, end }, false)) {
                 if (!day.available) continue;
@@ -185,7 +185,7 @@
         const plot = element('div', '');
         plot.className = 'opt-plot';
         plot.tabIndex = 0;
-        plot.setAttribute('aria-label', 'Сравнение по дням. Прокручивайте вправо для просмотра длинного периода.');
+        plot.setAttribute('aria-label', 'Сравнение по дням. Прокрутите вправо, чтобы увидеть остальные дни.');
         days.forEach((day, i) => {
             const column = element('div', '');
             column.className = 'opt-column';
@@ -230,7 +230,7 @@
         result.append(metrics, element('p', plan.better ? 'Занятия распределены ровнее. Общее время: ' +
             plan.original.reduce((sum, p) => sum + p.minutes, 0) + ' мин.' : 'Можно оставить текущее расписание.'));
         for (const warning of plan.warnings) result.append(element('p', warning));
-        if (plan.warnings.length) result.append(element('p', 'Показано исходное расписание. Измените настройки и повторите расчёт.'));
+        if (plan.warnings.length) result.append(element('p', 'Пока вы видите прежнее расписание. Измените настройки и попробуйте ещё раз.'));
         result.append(loadChart(days, before, after));
         const moves = disclosure('Перемещённые задания · ' + moved.size);
         const list = document.createElement('ul');
@@ -271,8 +271,8 @@
             const days = readDays(settings);
             selected = settings;
             refresh();
-            if (!hasMovableTasks(days)) { result.textContent = 'Нет заданий для оптимизации'; return; }
-            if (!days.some(day => day.available)) throw new Error('В периоде нет доступных дней. Снимите часть исключений.');
+            if (!hasMovableTasks(days)) { result.textContent = 'В этом периоде нет дел, которые можно перенести.'; return; }
+            if (!days.some(day => day.available)) throw new Error('Вы исключили все дни. Верните хотя бы один день в расписание.');
             const plan = optimizeStudyDays(days, Number(el('limit').value), el('split').checked);
             show(days, plan);
             preview = { days, plan, settings };
@@ -452,7 +452,7 @@
                 invalidate();
                 dialog.close();
                 updateView();
-                el('notice').textContent = option ? 'План добавлен. Первое занятие — ' + shortDate([...option.byDay.keys()].sort()[0]) + '.' : 'Дела перенесены в календаре.';
+                el('notice').textContent = option ? 'План добавлен. Дата первого занятия: ' + shortDate([...option.byDay.keys()].sort()[0]) + '.' : 'Дела перенесены в календаре.';
             });
         } catch (error) { invalidate(); result.textContent = error.message; }
     };
@@ -463,7 +463,7 @@
                 if (!changes) return;
                 commit(changes, true);
                 updateView();
-                el('notice').textContent = 'Исходное расписание восстановлено.';
+                el('notice').textContent = 'Вы вернулись к прежнему расписанию.';
             });
         } catch (error) { el('notice').textContent = error.message; }
     };
